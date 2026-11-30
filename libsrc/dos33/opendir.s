@@ -35,7 +35,7 @@
 ; Changes:      Y; dirptr, path (ptr1, fm_location) and what dir_at changes.
 
 __opendir_a2lib:
-        jsr     fm_location     ; Takes the name in AX
+        jsr     fm_location     ; Takes the name in X:A
         bcc     dir_at
         jmp     nullmapped      ; A = DOSERR_SYNTAX -> EINVAL
 

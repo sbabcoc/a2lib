@@ -207,14 +207,14 @@ pos:    lda     fmpos
 einval: lda     #EINVAL
 
         ; Set __errno
-errno:  jsr     ___directerrno  ; Leaves -1 in AX
+errno:  jsr     ___directerrno  ; Leaves -1 in X:A
         stx     sreg            ; Extend return value to 32 bits
         stx     sreg+1
         rts
 
         ; Set ___oserror
 fmerr:  jsr     fm_maperr
-oserr:  jsr     ___mappederrno  ; Leaves -1 in AX
+oserr:  jsr     ___mappederrno  ; Leaves -1 in X:A
         stx     sreg            ; Extend return value to 32 bits
         stx     sreg+1
         rts

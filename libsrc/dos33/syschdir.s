@@ -31,7 +31,7 @@
 ;               ends in ___mappederrno, which sets it.
 
 __syschdir:
-        jsr     fm_location     ; From AX
+        jsr     fm_location     ; From X:A
         bcs     done            ; A = DOSERR_SYNTAX
 
         lda     fm_slot
