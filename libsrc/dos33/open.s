@@ -5,7 +5,7 @@
 ; the symbols cc65's own read(), close() and descriptor table expect, so those
 ; work unchanged. A file's fdtab slot holds:
 ;
-;   REF_NUM  the slot's offset ORed with #$40: nonzero and below $80, so
+;   REF_NUM  the slot's offset ORed with REF_FILE: nonzero and below REF_CONSOLE, so
 ;            read(), write() and close() treat it as a file, and the slot
 ;            can be found again from it
 ;   BUFFER   the file's control block, a DOS buffer; 0 for the console
@@ -28,8 +28,6 @@
         .include        "fcntl.inc"
         .include        "filedes.inc"
         .include        "fm.inc"
-
-REF_FLAG = $40
 
         .code
 
@@ -239,8 +237,9 @@ done:   ldy     #FCB::HDRLEN
 :       ldy     slot
         lda     flags
         sta     fdtab + FD::FLAGS,y
+        .assert MAX_FDS * .sizeof(FD) <= REF_SLOT + 1, error
         tya
-        ora     #REF_FLAG
+        ora     #REF_FILE
         sta     fdtab + FD::REF_NUM,y
         tya
         lsr

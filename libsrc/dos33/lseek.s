@@ -24,6 +24,7 @@
         .include        "errno.inc"
         .include        "filedes.inc"
         .include        "fm.inc"
+        .include        "stdio.inc"
 
 ; Shared storage
 offset_low      = ptr1          ; unsigned: the offset's low word
@@ -69,14 +70,15 @@ _lseek:
         jcs     errno
 
         ; Check for device
-        cmp     #$80
+        cmp     #REF_CONSOLE
         jcs     einval
 
-        ; Valid whence values are 0..2
+        ; Valid whence values are 0-2
+        .assert SEEK_CUR = 0 && SEEK_END = 1 && SEEK_SET = 2, error
         ldx     whence+1
         jne     einval
         ldx     whence
-        cpx     #3
+        cpx     #SEEK_SET+1
         jcs     einval
 
         ; Control block and parameter list
@@ -87,9 +89,9 @@ _lseek:
         sta     base
         sta     base+1
         ldx     whence
-        cpx     #2              ; SEEK_SET: 0
+        cpx     #SEEK_SET       ; SEEK_SET: 0
         beq     add
-        cpx     #1
+        cpx     #SEEK_END
         beq     end
         ldy     #FCB::POS       ; SEEK_CUR: POS
         lda     (ctlblock),y

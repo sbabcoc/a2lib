@@ -2433,8 +2433,8 @@ heap per open file (stock ProDOS: 1K per file).
 
 **Implementation details:**
 
-- `fdtab[fd].REF_NUM` holds the slot's fdtab offset ORed with `$40`:
-  nonzero and below `$80`, so stock modules treat it as a file, and
+- `fdtab[fd].REF_NUM` holds the slot's fdtab offset ORed with `REF_FILE`
+  (`$40`): nonzero and below `REF_CONSOLE` (`$80`), so stock modules treat it as a file, and
   `rwcommon` recovers the slot from it. (The plain offset can be 0 if
   stdin has been closed, which would mark the slot free.)
 - Header files (A, I, B) track their logical position and length in
@@ -3554,6 +3554,17 @@ IDENTICAL, every module and program.
 | `libsrc/dos33/fm.s`, `fmbuf.s`, `open.s`, `exec.s`, `sysrename.s` | The names in place of `ldx #$00` and `ldx #$01`; `open.s` asserts `FMX_ALLOC = 0`, which its `beq` (branch always) after `ldx #FMX_ALLOC` relies on |
 
 Verified: `tools/samebytes.sh` against `ea0fb3a` reports the tree
+IDENTICAL, every module and program.
+
+### 10.56 The seek origins and REF_NUM's encoding by name
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/lseek.s` | cc65's `SEEK_CUR`, `SEEK_END` and `SEEK_SET` (`stdio.inc`) in place of 0-2, with an assertion of their values, which the range check relies on; `REF_CONSOLE` in place of `$80` |
+| `libsrc/dos33/fm.inc` | `REF_CONSOLE` ($80, cc65's console descriptors), `REF_FILE` ($40, ORed with a file's fdtab offset) and `REF_SLOT` ($3F, the mask for that offset), for `fdtab[fd].REF_NUM` |
+| `libsrc/dos33/open.s`, `fmbuf.s`, `rwfile.s` | The names in place of `REF_FLAG` (open.s's own), `$C0`, `$40` and `$3F`; `open.s` asserts that every slot's offset fits in `REF_SLOT` |
+
+Verified: `tools/samebytes.sh` against `fadba3d` reports the tree
 IDENTICAL, every module and program.
 
 ## 11. Sources

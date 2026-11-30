@@ -90,7 +90,7 @@ rwfile:
         pla
 
         ; The fdtab slot from REF_NUM
-        and     #$3F
+        and     #REF_SLOT
         tax
 
         ; O_APPEND: a write starts at the end

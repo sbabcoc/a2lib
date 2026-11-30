@@ -124,11 +124,11 @@ fm_isopen:
 :       lda     #FMC_CLOSE
         jsr     fm_simple
 
-        ; Compare with each open file: REF_NUM $40-$7F
+        ; Compare with each open file
         ldx     #$00
 file:   lda     fdtab + FD::REF_NUM,x
-        and     #$C0
-        cmp     #$40
+        and     #REF_CONSOLE | REF_FILE
+        cmp     #REF_FILE
         bne     next
         lda     fdtab + FD::BUFFER,x
         sta     open_ctlblock

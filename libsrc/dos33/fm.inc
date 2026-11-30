@@ -209,6 +209,13 @@ FCBS_DIRTY      = $40           ; Header file: length changed, rewrite on close
 
 FCB_TEXT        = $80           ; FCB::KIND value for T files
 
+; fdtab[fd].REF_NUM: REF_CONSOLE for cc65's stdin, stdout and stderr;
+; REF_FILE ORed with the slot's offset in fdtab for a file, so that the slot
+; can be found again from it
+REF_CONSOLE     = $80           ; cc65's console descriptors
+REF_FILE        = $40           ; A file, ORed with its slot's offset
+REF_SLOT        = $3F           ; Mask for the slot's offset
+
 ; ------------------------------------------------------------------------
 ; Shared routines and storage
 
