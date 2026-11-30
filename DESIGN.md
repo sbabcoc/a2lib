@@ -80,6 +80,11 @@ follows them, so the code stays as readable as they left it.
   the module. One name per value: no second name for the same thing.
   cc65's own names (`apple2.inc`: `DOSWARM`, `CURLIN`, `PROMPT`, ...) come
   first where they exist.
+
+  To clear a flag, code writes `and #<~FLAG` rather than give the mask a
+  second name: `~` gives every bit but FLAG, and `<` takes the low byte,
+  because ca65 computes `~` in 32 bits (`~$80` is -129, which `#` can't
+  take).
 - **Shared storage gets a name for what it holds (10.39).** cc65's
   zero-page cells (`ptr1`-`ptr4`, `tmp1`-`tmp4`, `sreg`) are named in a
   "Shared storage" block after the module's includes (`buffer = ptr1`),
