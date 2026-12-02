@@ -29,7 +29,8 @@
         .include        "zeropage.inc"
         .include        "errno.inc"
         .include        "fcntl.inc"
-        .include        "mli.inc"
+        .include        "mli.inc"       ; ProDOS's READ_CALL and WRITE_CALL,
+                                        ; the codes stock read() passes
         .include        "filedes.inc"
         .include        "fm.inc"
 
