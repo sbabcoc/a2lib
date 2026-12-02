@@ -70,12 +70,12 @@
 ;               (O_TRUNC).
 
 _open:
-        ; Throw away all parameters except name and flags: Y is the
-        ; number of bytes passed
+        ; Retain only name and flags, discarding additional arguments if
+        ; specified.
         .repeat .sizeof(OPENARGS)
         dey
         .endrepeat
-        jsr     addysp
+        jsr     addysp          ; c_sp += Y
 
         ; Get and save flags and name
         jsr     popax
