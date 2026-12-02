@@ -30,6 +30,13 @@
         .include        "filedes.inc"
         .include        "fm.inc"
 
+; open()'s fixed arguments on the C stack, in the order _open pops them. The
+; variadic ones (the mode) are on top of them, and are dropped.
+.struct OPENARGS
+        FLAGS   .word           ; int flags
+        NAME    .addr           ; const char* name
+.endstruct
+
         .code
 
 ;-----------------------------------------------------------------------------
@@ -63,12 +70,11 @@
 ;               (O_TRUNC).
 
 _open:
-        ; Throw away all parameters except name and flags
-        ; occupying together 4 bytes
+        ; Throw away all parameters except name and flags: Y is the
+        ; number of bytes passed
+        .repeat .sizeof(OPENARGS)
         dey
-        dey
-        dey
-        dey
+        .endrepeat
         jsr     addysp
 
         ; Get and save flags and name
@@ -82,7 +88,7 @@ _open:
         ldy     #$00
 :       lda     fdtab + FD::REF_NUM,y
         beq     found
-        .repeat .sizeof(FD)     ; Next descriptor
+        .repeat .sizeof(FD)     ; Next entry
         iny
         .endrepeat
         cpy     #MAX_FDS * .sizeof(FD)
@@ -526,16 +532,15 @@ freebuffer:
 
 closeallfiles:
         ldy     #$00
-@entry:  lda     fdtab + FD::REF_NUM,y
+@entry: lda     fdtab + FD::REF_NUM,y
         beq     @next
         bmi     @next           ; Device
         jsr     closedirect     ; Sets centry
         jsr     freebuffer
         ldy     centry
-@next:  iny
+@next:  .repeat .sizeof(FD)     ; Next entry
         iny
-        iny
-        iny
+        .endrepeat
         cpy     #MAX_FDS * .sizeof(FD)
         bcc     @entry
         rts

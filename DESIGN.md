@@ -3585,6 +3585,15 @@ IDENTICAL, every module and program.
 Verified: `tools/samebytes.sh` against `8b1918e` reports the tree
 IDENTICAL, every module and program.
 
+### 10.58 `.repeat` for open.s's runs of `dey` and `iny`
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/open.s` | `_open`'s four `dey` as `.repeat .sizeof(OPENARGS)`, a struct of open()'s fixed arguments (flags and name) on the C stack; `closeallfiles`'s four `iny` as `.repeat .sizeof(FD)`, as `fmbuf.s` and `_open`'s search already step to the next fdtab entry; "Next entry" in all three |
+
+Verified: `tools/samebytes.sh` reports the tree IDENTICAL, every module
+and program.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

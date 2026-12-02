@@ -149,7 +149,7 @@ file:   lda     fdtab + FD::REF_NUM,x
         lda     #LIBERR_OPEN    ; -> EINVAL
         sec
         rts
-next:   .repeat .sizeof(FD)     ; Next descriptor
+next:   .repeat .sizeof(FD)     ; Next entry
         inx
         .endrepeat
         cpx     #MAX_FDS * .sizeof(FD)
