@@ -13,23 +13,23 @@
 ;
 ; exec()'s stub prints the command, which DOS stores at $200 from its Ctrl-D
 ; through its CR, and puts "$00 REM cmdline $00" right after the CR. A typed
-; line has the high bit set and doesn't begin with Ctrl-D, so it can't match,
-; and the $00 is cleared once the arguments are taken. For details, see
-; section 5.10 of DESIGN.
+; line doesn't begin with Ctrl-D, so it can't match, and the $00 is cleared
+; once the arguments are taken. For details, see section 5.10 of DESIGN.
 ;
 ; Scan a group of arguments that are in BASIC's input-buffer.
 ; Build an array that points to the beginning of each argument.
 ; Send, to main(), that array and the count of the arguments.
 ;
 
-; Command-lines look like these lines:
+; Command-lines look like these lines, typed in BASIC after the program is
+; loaded; 2051 is $803, cc65's default load address:
 ;
 ; call2051
 ; call2051 : rem
 ; call2051:rem arg1 " arg 2 is quoted "  arg3 "" arg5
 ;
-; "call" and "rem" are entokenned; the args. are not. Leading and trailing
-; spaces outside of quotes are ignored.
+; "call" and "rem" are tokenized ("entokenned"); the args. are not. Leading
+; and trailing spaces outside of quotes are ignored.
 
 ; TO-DO:
 ; Add a control-character quoting mechanism.
@@ -40,8 +40,8 @@
         .include        "zeropage.inc"
         .include        "apple2.inc"
 
-; Maximum number of arguments allowed in the argument table.
-; (An argument contains a comma, at least.)
+; Maximum number of arguments allowed in the argument table, argv[0]
+; included.
 
 MAXARGS = 10
 

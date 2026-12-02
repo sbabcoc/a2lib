@@ -152,9 +152,11 @@ follows them, so the code stays as readable as they left it.
   outer loop of a nested pair, gets a named label (`@row`, `@col`).
 - **Vendored modules** (`libsrc/dos33/VENDORED.md`) keep the stock code
   they still use untouched, so they stay easy to compare with cc65's;
-  their ProDOS paths are removed. a2lib's additions inside them follow
-  these conventions, and `VENDORED.md` lists each module's changes. The same goes for backend modules based on stock ones
-  (`cgetc.s`, `rdkey.s`, `cout.s` and the like).
+  their ProDOS paths are removed. Stock comments that are wrong or unclear
+  may be corrected. a2lib's additions inside them follow these
+  conventions, and `VENDORED.md` lists each module's changes. The same
+  goes for backend modules based on stock ones (`cgetc.s`, `rdkey.s`,
+  `cout.s` and the like).
 - **Generated files** are changed through their source: `s70/font.s` comes
   from `tools/s70font.txt`.
 - **Comments** say what code does and why, with a reference where the
