@@ -24,12 +24,13 @@
 ; Command-lines look like these lines, typed in BASIC after the program is
 ; loaded; 2051 is $803, cc65's default load address:
 ;
-; call2051
-; call2051 : rem
-; call2051:rem arg1 " arg 2 is quoted "  arg3 "" arg5
+; CALL 2051
+; CALL 2051 : REM
+; CALL 2051 : REM arg1 " arg 2 is quoted "  arg3 "" arg5
 ;
-; "call" and "rem" are tokenized ("entokenned"); the args are not. Leading
-; and trailing spaces outside of quotes are ignored.
+; "CALL" and "REM" are tokenized ("entokenned"); the args are not. BASIC
+; drops the spaces before the REM, so "CALL2051:REM" is the same line.
+; Leading and trailing spaces outside of quotes are ignored.
 
 ; TO-DO:
 ; Add a control-character quoting mechanism.
