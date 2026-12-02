@@ -1126,7 +1126,7 @@ card is in use, since the card holds the text.
 
 ### 4.1 What cc65 does today (verified)
 
-- `fdtab`: 8 slots × 4 bytes (`REF_NUM`, `FLAGS`, `BUFFER`). `REF_NUM` 0
+- `fdtab`: 8 entries × 4 bytes (`REF_NUM`, `FLAGS`, `BUFFER`). `REF_NUM` 0
   means free, `$80` means console, and other values are ProDOS ref
   numbers. `open.s` allocates a 1K I/O buffer per file with
   `iobuf_alloc`.
@@ -1441,7 +1441,7 @@ slot, a drive and a file:
   never part of a name. They're up to 30 characters, and may hold any
   character but `/`, commas included. The File Manager takes any name;
   only DOS's command parser stops at a comma. `exec` therefore refuses a
-  name with a comma (5.10). When no fdtab slot is free, `open` fails with
+  name with a comma (5.10). When no fdtab entry is free, `open` fails with
   `EMFILE`.
 - **Case (decision):** names are converted to uppercase, so
   `open("hello")` finds `HELLO`, as names are case-insensitive under
@@ -2440,10 +2440,10 @@ heap per open file (stock ProDOS: 1K per file).
 
 **Implementation details:**
 
-- `fdtab[fd].REF_NUM` holds the slot's fdtab offset ORed with `REF_FILE`
+- `fdtab[fd].REF_NUM` holds the entry's fdtab offset ORed with `REF_FILE`
   (`$40`): nonzero and below `REF_CONSOLE` (`$80`), so stock modules treat it as a file, and
-  `rwcommon` recovers the slot from it. (The plain offset can be 0 if
-  stdin has been closed, which would mark the slot free.)
+  `rwcommon` recovers the entry from it. (The plain offset can be 0 if
+  stdin has been closed, which would mark the entry free.)
 - Header files (A, I, B) track their logical position and length in
   the control block. The header's length is rewritten on close when it
   changed; files closed at exit are handled by a destructor, as stock
@@ -3572,6 +3572,17 @@ IDENTICAL, every module and program.
 | `libsrc/dos33/open.s`, `fmbuf.s`, `rwfile.s` | The names in place of `REF_FLAG` (open.s's own), `$C0`, `$40` and `$3F`; `open.s` asserts that every slot's offset fits in `REF_SLOT` |
 
 Verified: `tools/samebytes.sh` against `fadba3d` reports the tree
+IDENTICAL, every module and program.
+
+### 10.57 fdtab entries, not slots
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/open.s` | Its header defines an fdtab entry: `fdtab[fd]`, `.sizeof(FD)` bytes at offset `fd * .sizeof(FD)`. "Slot" was never defined, and the library also uses it for the Apple II's peripheral slots (`fm_slot`, `,S6`). `slot` and `cslot` are `entry` and `centry` |
+| `libsrc/dos33/fm.inc` | `REF_SLOT` is `REF_ENTRY` |
+| `libsrc/dos33/fm.s`, `seekend.s` (`sslot` is `entry`), `rwcommon.s`, `rwfile.s`, `test/filetest.c`, sections 4.1, 5.5 and 10.1 of this document | "entry" for an fdtab entry. The timer library's slots, a table of its own, keep their name |
+
+Verified: `tools/samebytes.sh` against `8b1918e` reports the tree
 IDENTICAL, every module and program.
 
 ## 11. Sources

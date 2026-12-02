@@ -17,15 +17,15 @@ call_type       = tmp1          ; byte: FMC_READ or FMC_WRITE (fm_rangeio)
         .code
 
 ;-----------------------------------------------------------------------------
-; Find the control block of an fdtab slot.
+; Find the control block of an fdtab entry.
 ;
 ; Prepare:      open()
-; Input:        Y             byte      the fdtab slot's offset (fd *
+; Input:        Y             byte      the fdtab entry's offset (fd *
 ;                                       .sizeof(FD))
-; Output:       ctlblock      FCB*      the slot's control block; 0 for the
+; Output:       ctlblock      FCB*      the entry's control block; 0 for the
 ;                                       console
 ;               A             byte      ctlblock's high byte
-;               Z             flag      set: the slot has no control block
+;               Z             flag      set: the entry has no control block
 ;                                       (the console)
 ; Changes:      N set from A. X and Y are unchanged.
 
@@ -37,13 +37,13 @@ fm_fdfcb:
         rts
 
 ;-----------------------------------------------------------------------------
-; Find the control block of an fdtab slot and begin File Manager calls on it:
+; Find the control block of an fdtab entry and begin File Manager calls on it:
 ; fm_fdfcb, then fm_begin (falls into it).
 ;
 ; Prepare:      open()
-; Input:        Y             byte      the fdtab slot's offset, of an open
+; Input:        Y             byte      the fdtab entry's offset, of an open
 ;                                       file
-; Output:       ctlblock      FCB*      the slot's control block
+; Output:       ctlblock      FCB*      the entry's control block
 ;               fm_parmlist   byte*     as fm_begin sets it
 ; Changes:      A, X and Y.
 

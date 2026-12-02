@@ -90,8 +90,8 @@ rwfile:
         sta     saveptr4+1
         pla
 
-        ; The fdtab slot from REF_NUM
-        and     #REF_SLOT
+        ; The fdtab entry from REF_NUM
+        and     #REF_ENTRY
         tax
 
         ; O_APPEND: a write starts at the end

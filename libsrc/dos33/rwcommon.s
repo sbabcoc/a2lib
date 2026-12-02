@@ -34,7 +34,7 @@ count           = ptr2          ; unsigned: the bytes asked for
 ;               C             flag      set: fd isn't open (getfd)
 ;               A             byte      if C set: the errno code (EBADF); else
 ;                                       fdtab's REF_NUM
-;               Y             byte      if C clear: the fdtab slot's offset
+;               Y             byte      if C clear: the fdtab entry's offset
 ; Changes:      X. Pops fd and buf.
 
 rwprolog:

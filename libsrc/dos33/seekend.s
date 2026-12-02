@@ -26,7 +26,7 @@
 ; Move an open file to its end, before a write with O_APPEND.
 ;
 ; Prepare:      open()
-; Input:        Y             byte      the fdtab slot's offset, of an open
+; Input:        Y             byte      the fdtab entry's offset, of an open
 ;                                       file
 ; Output:       C             flag      clear: at the end; set: an error
 ;               A             byte      if C set: the __oserror value:
@@ -34,13 +34,13 @@
 ;                                       which has no recorded end, or a DOS
 ;                                       3.3 error
 ;               Y             byte      unchanged
-;               ctlblock      FCB*      the slot's control block, POS at the
+;               ctlblock      FCB*      the entry's control block, POS at the
 ;                                       end
 ; Changes:      X; fm_parmlist. A T file is read from its position to its
 ;               first $00, and its end-of-data state cleared.
 
 seekend:
-        sty     sslot
+        sty     entry
         jsr     fm_fdbegin
 
         ldy     #FCB::KIND
@@ -98,7 +98,7 @@ found:  ldy     #FCB::STATE
 check:  bcc     out
 fail:   jsr     fm_maperr
         sec
-out:    ldy     sslot
+out:    ldy     entry
         rts
 
 ;-----------------------------------------------------------------------------
@@ -119,4 +119,4 @@ topos:  ldy     #FCB::POS+1
 
         .bss
 
-sslot:  .res    1               ; byte: the fdtab slot's offset
+entry:  .res    1               ; byte: the fdtab entry's offset

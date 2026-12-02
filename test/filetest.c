@@ -24,7 +24,7 @@
 ** the overflow line, the summary and the prompt after exit. */
 #define MAX_SHOWN   6
 #define MAX_GROUP   14          /* Most checks in one group */
-#define MAX_FDS     8           /* cc65's fdtab slots (filedes.inc) */
+#define MAX_FDS     8           /* cc65's fdtab entries (filedes.inc) */
 
 /* __oserror values (DESIGN.md 5.6): DOS 3.3's own error numbers, then
 ** the library's codes for conditions DOS 3.3 has no number for */

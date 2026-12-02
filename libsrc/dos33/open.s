@@ -3,11 +3,12 @@
 ;
 ; open() for DOS 3.3 files, closing files for cc65's close() and at exit, with
 ; the symbols cc65's own read(), close() and descriptor table expect, so those
-; work unchanged. A file's fdtab slot holds:
+; work unchanged. Each descriptor has an entry in cc65's fdtab: fdtab[fd],
+; .sizeof(FD) bytes at offset fd * .sizeof(FD). A file's entry holds:
 ;
-;   REF_NUM  the slot's offset ORed with REF_FILE: nonzero and below REF_CONSOLE, so
-;            read(), write() and close() treat it as a file, and the slot
-;            can be found again from it
+;   REF_NUM  the entry's offset ORed with REF_FILE: nonzero and below
+;            REF_CONSOLE, so read(), write() and close() treat it as a file,
+;            and the entry can be found again from it
 ;   BUFFER   the file's control block, a DOS buffer; 0 for the console
 ;
 ; Each file is classified by type when it opens: text, a hidden header (A, I
@@ -49,7 +50,7 @@
 ;                                       (FMT_*)
 ;               __auxtype     unsigned  O_CREAT: a new B file's load address
 ; Output:       X:A           int       the file descriptor, or -1
-;               errno         int       if -1: EMFILE (no fdtab slot), ENOMEM
+;               errno         int       if -1: EMFILE (no fdtab entry), ENOMEM
 ;                                       (no free DOS buffer), EINVAL (a bad
 ;                                       path, or a _filetype that can't be
 ;                                       created), ENOENT, EEXIST, or as
@@ -58,7 +59,7 @@
 ;                                       (DOSERR_*, LIBERR_*)
 ; Changes:      Y; ptr1 (fm_name), fm_parmlist, ctlblock and tmp1
 ;               (fm_rangeio). Pops the arguments. On success, takes an fdtab
-;               slot and a DOS buffer, and may create the file or empty it
+;               entry and a DOS buffer, and may create the file or empty it
 ;               (O_TRUNC).
 
 _open:
@@ -77,7 +78,7 @@ _open:
         sta     name
         stx     name+1
 
-        ; Find a free fdtab slot
+        ; Find a free fdtab entry
         ldy     #$00
 :       lda     fdtab + FD::REF_NUM,y
         beq     found
@@ -89,14 +90,14 @@ _open:
         lda     #EMFILE
         jmp     ___directerrno
 
-found:  sty     slot
+found:  sty     entry
 
         ; Reserve a control block
         jsr     fm_getfcb
         bcc     :+
         jmp     ___mappederrno  ; A = DOSERR_NOBUFS -> ENOMEM
 
-:       ldy     slot
+:       ldy     entry
         lda     ctlblock
         sta     fdtab + FD::BUFFER,y
         lda     ctlblock+1
@@ -233,11 +234,11 @@ done:   ldy     #FCB::HDRLEN
         lda     hdrbuf+1
         sta     (ctlblock),y
 
-        ; Fill in the fdtab slot and return the handle
-:       ldy     slot
+        ; Fill in the fdtab entry and return the handle
+:       ldy     entry
         lda     flags
         sta     fdtab + FD::FLAGS,y
-        .assert MAX_FDS * .sizeof(FD) <= REF_SLOT + 1, error
+        .assert MAX_FDS * .sizeof(FD) <= REF_ENTRY + 1, error
         tya
         ora     #REF_FILE
         sta     fdtab + FD::REF_NUM,y
@@ -263,13 +264,13 @@ errfreefm:                      ; A = File Manager code, file not open
         jsr     fm_maperr
 errfree:                        ; A = __oserror value, file not open
         pha
-        ldy     slot
+        ldy     entry
         jsr     freebuffer
         pla
         jmp     ___mappederrno
 errfreedirect:                  ; A = errno code, file not open
         pha
-        ldy     slot
+        ldy     entry
         jsr     freebuffer
         pla
         jmp     ___directerrno
@@ -288,8 +289,8 @@ errfreedirect:                  ; A = errno code, file not open
 ;                                       else CREATED
 ;               hdrbuf        byte[4]   the old header, if it was read
 ; Changes:      A, X, Y and the parameter list. If it fails, it closes the
-;               file, releases the slot's buffer, sets errno and returns -1 to
-;               _open's caller, not to _open.
+;               file, releases the entry's buffer, sets errno and returns -1
+;               to _open's caller, not to _open.
 
 truncate:
         ; Save the old header (B files: load address)
@@ -445,22 +446,22 @@ text:   lda     #FCB_TEXT
         rts
 
 ;-----------------------------------------------------------------------------
-; Close the file in an fdtab slot, for close() and at exit. Rewrites the
+; Close the file in an fdtab entry, for close() and at exit. Rewrites the
 ; hidden header's length first if it changed, and closes the file even if that
 ; fails.
 ;
 ; Prepare:      open()
-; Input:        Y             byte      the fdtab slot's offset, of an open
+; Input:        Y             byte      the fdtab entry's offset, of an open
 ;                                       file
 ;               A             byte      REF_NUM (unused)
 ; Output:       C             flag      clear: closed; set: an error
 ;               A             byte      0, or the error's __oserror value
 ;               Y             byte      unchanged
-; Changes:      X; fm_parmlist, ctlblock and tmp1 (fm_rangeio). The slot's DOS
-;               buffer stays reserved: freebuffer releases it.
+; Changes:      X; fm_parmlist, ctlblock and tmp1 (fm_rangeio). The entry's
+;               DOS buffer stays reserved: freebuffer releases it.
 
 closedirect:
-        sty     cslot
+        sty     centry
         jsr     fm_fdbegin
         lda     #$00
         sta     cerr
@@ -497,17 +498,17 @@ cclose: lda     #FMC_CLOSE
         bcc     :+
         jsr     fm_maperr
         sta     cerr
-:       ldy     cslot
+:       ldy     centry
         lda     cerr
         cmp     #$01            ; C = error
         rts
 
 ;-----------------------------------------------------------------------------
-; Release the control block of an fdtab slot, if it has one (the console has
+; Release the control block of an fdtab entry, if it has one (the console has
 ; none), for close() and at exit.
 ;
 ; Prepare:      open()
-; Input:        Y             byte      the fdtab slot's offset
+; Input:        Y             byte      the fdtab entry's offset
 ; Changes:      A, Y and ctlblock. X is unchanged.
 
 freebuffer:
@@ -525,18 +526,18 @@ freebuffer:
 
 closeallfiles:
         ldy     #$00
-@slot:  lda     fdtab + FD::REF_NUM,y
+@entry:  lda     fdtab + FD::REF_NUM,y
         beq     @next
         bmi     @next           ; Device
-        jsr     closedirect     ; Sets cslot
+        jsr     closedirect     ; Sets centry
         jsr     freebuffer
-        ldy     cslot
+        ldy     centry
 @next:  iny
         iny
         iny
         iny
         cpy     #MAX_FDS * .sizeof(FD)
-        bcc     @slot
+        bcc     @entry
         rts
 
 ; ------------------------------------------------------------------------
@@ -567,10 +568,10 @@ __datetime:
 
 flags:          .res    1       ; byte: open()'s flags (O_*), low byte
 name:           .res    2       ; char*: open()'s path
-slot:           .res    1       ; byte: the fdtab slot's offset
+entry:          .res    1       ; byte: the fdtab entry's offset
 type:           .res    1       ; byte: the file's type (FMT_*)
 created:        .res    1       ; byte: 0, CREATED or TRUNCATED
 errcode:        .res    1       ; byte: the error, while the file closes
 hdrbuf:         .res    4       ; The hidden header: load address, length
-cslot:          .res    1       ; byte: closedirect's fdtab slot offset
+centry:         .res    1       ; byte: closedirect's fdtab entry offset
 cerr:           .res    1       ; byte: closedirect's __oserror value
