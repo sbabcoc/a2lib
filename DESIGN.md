@@ -3604,6 +3604,16 @@ and program.
 Verified: `tools/samebytes.sh` against `292e774` reports the tree
 IDENTICAL, every module and program.
 
+### 10.60 The two hidden headers as two structures
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/fm.inc` | `HDR` (10.59) is two structures: `BINHDR` for B files (`ADDR`, `LEN`) and `BASHDR` for A and I files (`LEN`) |
+| `libsrc/dos33/open.s` | `hdrbuf` is `.tag BINHDR`, the larger; a `BASHDR` is read into its tail, so either header's length is at `hdrbuf + BINHDR::LEN`, which two assertions check. `classify` takes HDRLEN and LENOFS from each structure (A and I: `.sizeof(BASHDR)`, `BASHDR::LEN`) |
+
+Verified: `tools/samebytes.sh` against `d7b98ba` reports the tree
+IDENTICAL, every module and program.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

@@ -196,17 +196,17 @@ oldfile:
         cmp     #DOSERR_ENDDATA ; Empty file: header written on close
         bne     errclosefm
         lda     #$00            ; No load address
-        sta     hdrbuf + HDR::ADDR
-        sta     hdrbuf + HDR::ADDR+1
+        sta     hdrbuf + BINHDR::ADDR
+        sta     hdrbuf + BINHDR::ADDR+1
         ldy     #FCB::STATE
         lda     #FCBS_DIRTY
         sta     (ctlblock),y
         bne     done            ; Branch always (LEN stays 0)
 :       ldy     #FCB::LEN
-        lda     hdrbuf + HDR::LEN
+        lda     hdrbuf + BINHDR::LEN
         sta     (ctlblock),y
         iny
-        lda     hdrbuf + HDR::LEN+1
+        lda     hdrbuf + BINHDR::LEN+1
         sta     (ctlblock),y
         jmp     done
 
@@ -216,12 +216,12 @@ newfile:
         cmp     #TRUNCATED
         beq     :+
         lda     __auxtype
-        sta     hdrbuf + HDR::ADDR
+        sta     hdrbuf + BINHDR::ADDR
         lda     __auxtype+1
-        sta     hdrbuf + HDR::ADDR+1
+        sta     hdrbuf + BINHDR::ADDR+1
 :       lda     #$00
-        sta     hdrbuf + HDR::LEN       ; Length 0
-        sta     hdrbuf + HDR::LEN+1
+        sta     hdrbuf + BINHDR::LEN    ; Length 0
+        sta     hdrbuf + BINHDR::LEN+1
         jsr     hdrsize
         beq     done
         lda     #FMC_WRITE
@@ -231,13 +231,13 @@ newfile:
         ; B files: keep the load address for stat
 done:   ldy     #FCB::HDRLEN
         lda     (ctlblock),y
-        cmp     #.sizeof(HDR)
+        cmp     #.sizeof(BINHDR)
         bne     :+
         ldy     #FCB::ADDR
-        lda     hdrbuf + HDR::ADDR
+        lda     hdrbuf + BINHDR::ADDR
         sta     (ctlblock),y
         iny
-        lda     hdrbuf + HDR::ADDR+1
+        lda     hdrbuf + BINHDR::ADDR+1
         sta     (ctlblock),y
 
         ; Fill in the fdtab entry and return the handle
@@ -397,6 +397,10 @@ setname:
 ; Changes:      A, Y and C. X is unchanged.
 
 hdrsize:
+        ; A BASHDR at hdrbuf's tail is BINHDR's LEN, so either header's
+        ; length is at hdrbuf + BINHDR::LEN
+        .assert BINHDR::LEN + .sizeof(BINHDR::LEN) = .sizeof(BINHDR), error
+        .assert .sizeof(BASHDR) = .sizeof(BINHDR::LEN), error
         ldy     #FCB::HDRLEN
         lda     (ctlblock),y
         beq     :+
@@ -404,10 +408,10 @@ hdrsize:
         lda     #$00
         sta     fm_rio_count+1
         sec
-        lda     #<(hdrbuf + .sizeof(HDR))
+        lda     #<(hdrbuf + .sizeof(BINHDR))
         sbc     fm_rio_count
         sta     fm_rio_addr
-        lda     #>(hdrbuf + .sizeof(HDR))
+        lda     #>(hdrbuf + .sizeof(BINHDR))
         sbc     #$00
         sta     fm_rio_addr+1
         lda     fm_rio_count    ; Z clear
@@ -428,12 +432,12 @@ hdrsize:
 classify:
         cmp     #FMT_TEXT
         beq     text
-        ldx     #.sizeof(HDR)   ; B: HDRLEN is all of HDR,
-        ldy     #HDR::LEN       ; LENOFS the length's offset in it
+        ldx     #.sizeof(BINHDR)        ; HDRLEN
+        ldy     #BINHDR::LEN            ; LENOFS
         cmp     #FMT_BINARY
         beq     hdr
-        ldx     #.sizeof(HDR) - HDR::LEN        ; A and I: just the length,
-        ldy     #0                              ; at the header's start
+        ldx     #.sizeof(BASHDR)
+        ldy     #BASHDR::LEN
         cmp     #FMT_INTEGER
         beq     hdr
         cmp     #FMT_APPLESOFT
@@ -577,6 +581,6 @@ entry:          .res    1       ; byte: the fdtab entry's offset
 type:           .res    1       ; byte: the file's type (FMT_*)
 created:        .res    1       ; byte: 0, CREATED or TRUNCATED
 errcode:        .res    1       ; byte: the error, while the file closes
-hdrbuf:         .tag    HDR     ; The hidden header; A/I use its LEN only
+hdrbuf:         .tag    BINHDR  ; The hidden header: a BASHDR is its tail
 centry:         .res    1       ; byte: closedirect's fdtab entry offset
 cerr:           .res    1       ; byte: closedirect's __oserror value
