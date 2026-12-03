@@ -177,6 +177,14 @@ FMT_TYPE_MASK   = $7F           ; AND mask: the type without the lock bit
 NAME_LEN        = 30
 
 ; ------------------------------------------------------------------------
+; The hidden header at the start of B, A and I files ("Beneath Apple DOS"
+; ch. 4). A B file's has the load address, then the length; an A or I file's
+; has only the length, so it is HDR's last part.
+.struct HDR
+        ADDR    .addr           ; B files: load address
+        LEN     .word           ; Length of the data after the header
+.endstruct
+
 ; Per-file control block: one of DOS's file buffers, addressed at its File
 ; Manager work area and kept in fdtab[fd].BUFFER. The 30-byte name field
 ; follows the work area: its first byte is nonzero while the buffer is in use,
@@ -189,7 +197,7 @@ NAME_LEN        = 30
         INUSE   .byte           ; First byte of the name field: FCB_INUSE
         KIND    .byte           ; Bit 7 set: T file (text codec)
         HDRLEN  .byte           ; Hidden header length: 0, 2 (A/I) or 4 (B)
-        LENOFS  .byte           ; Offset of the length word in the header
+        LENOFS  .byte           ; Offset of HDR::LEN in the header
         STATE   .byte           ; See FCBS_* below
         LEN     .word           ; Header files: logical length (from header)
         POS     .word           ; Logical position (bytes after the header)

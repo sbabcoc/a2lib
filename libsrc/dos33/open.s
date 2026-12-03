@@ -196,17 +196,17 @@ oldfile:
         cmp     #DOSERR_ENDDATA ; Empty file: header written on close
         bne     errclosefm
         lda     #$00            ; No load address
-        sta     hdrbuf
-        sta     hdrbuf+1
+        sta     hdrbuf + HDR::ADDR
+        sta     hdrbuf + HDR::ADDR+1
         ldy     #FCB::STATE
         lda     #FCBS_DIRTY
         sta     (ctlblock),y
         bne     done            ; Branch always (LEN stays 0)
 :       ldy     #FCB::LEN
-        lda     hdrbuf+2
+        lda     hdrbuf + HDR::LEN
         sta     (ctlblock),y
         iny
-        lda     hdrbuf+3
+        lda     hdrbuf + HDR::LEN+1
         sta     (ctlblock),y
         jmp     done
 
@@ -216,12 +216,12 @@ newfile:
         cmp     #TRUNCATED
         beq     :+
         lda     __auxtype
-        sta     hdrbuf
+        sta     hdrbuf + HDR::ADDR
         lda     __auxtype+1
-        sta     hdrbuf+1
+        sta     hdrbuf + HDR::ADDR+1
 :       lda     #$00
-        sta     hdrbuf+2        ; Length 0
-        sta     hdrbuf+3
+        sta     hdrbuf + HDR::LEN       ; Length 0
+        sta     hdrbuf + HDR::LEN+1
         jsr     hdrsize
         beq     done
         lda     #FMC_WRITE
@@ -231,13 +231,13 @@ newfile:
         ; B files: keep the load address for stat
 done:   ldy     #FCB::HDRLEN
         lda     (ctlblock),y
-        cmp     #4
+        cmp     #.sizeof(HDR)
         bne     :+
         ldy     #FCB::ADDR
-        lda     hdrbuf
+        lda     hdrbuf + HDR::ADDR
         sta     (ctlblock),y
         iny
-        lda     hdrbuf+1
+        lda     hdrbuf + HDR::ADDR+1
         sta     (ctlblock),y
 
         ; Fill in the fdtab entry and return the handle
@@ -404,10 +404,10 @@ hdrsize:
         lda     #$00
         sta     fm_rio_count+1
         sec
-        lda     #<(hdrbuf + 4)
+        lda     #<(hdrbuf + .sizeof(HDR))
         sbc     fm_rio_count
         sta     fm_rio_addr
-        lda     #>(hdrbuf + 4)
+        lda     #>(hdrbuf + .sizeof(HDR))
         sbc     #$00
         sta     fm_rio_addr+1
         lda     fm_rio_count    ; Z clear
@@ -428,12 +428,12 @@ hdrsize:
 classify:
         cmp     #FMT_TEXT
         beq     text
-        ldx     #4
-        ldy     #2
+        ldx     #.sizeof(HDR)   ; B: HDRLEN is all of HDR,
+        ldy     #HDR::LEN       ; LENOFS the length's offset in it
         cmp     #FMT_BINARY
         beq     hdr
-        ldx     #2
-        ldy     #0
+        ldx     #.sizeof(HDR) - HDR::LEN        ; A and I: just the length,
+        ldy     #0                              ; at the header's start
         cmp     #FMT_INTEGER
         beq     hdr
         cmp     #FMT_APPLESOFT
@@ -488,7 +488,7 @@ closedirect:
         lda     ctlblock+1
         adc     #>FCB::LEN
         sta     fm_rio_addr+1
-        lda     #2
+        lda     #.sizeof(FCB::LEN)
         sta     fm_rio_count
         lda     #$00
         sta     fm_rio_count+1
@@ -577,6 +577,6 @@ entry:          .res    1       ; byte: the fdtab entry's offset
 type:           .res    1       ; byte: the file's type (FMT_*)
 created:        .res    1       ; byte: 0, CREATED or TRUNCATED
 errcode:        .res    1       ; byte: the error, while the file closes
-hdrbuf:         .res    4       ; The hidden header: load address, length
+hdrbuf:         .tag    HDR     ; The hidden header; A/I use its LEN only
 centry:         .res    1       ; byte: closedirect's fdtab entry offset
 cerr:           .res    1       ; byte: closedirect's __oserror value

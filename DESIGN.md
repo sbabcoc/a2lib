@@ -3594,6 +3594,16 @@ IDENTICAL, every module and program.
 Verified: `tools/samebytes.sh` reports the tree IDENTICAL, every module
 and program.
 
+### 10.59 The hidden header as a structure
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/fm.inc` | `.struct HDR`: the hidden header at the start of B, A and I files ("Beneath Apple DOS" ch. 4). `ADDR`, the load address, is in B files only; `LEN`, the length, is in all three, so an A or I file's header is HDR's last part |
+| `libsrc/dos33/open.s` | `hdrbuf` is `.tag HDR`. Its uses take `HDR::ADDR` and `HDR::LEN` in place of offsets 0-3, and `classify` sets HDRLEN and LENOFS from `.sizeof(HDR)` and `HDR::LEN` in place of 4, 2 and 2. `closedirect` writes `.sizeof(FCB::LEN)` bytes in place of 2 |
+
+Verified: `tools/samebytes.sh` against `292e774` reports the tree
+IDENTICAL, every module and program.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,
