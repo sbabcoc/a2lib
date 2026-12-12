@@ -20,17 +20,16 @@ count           = ptr2          ; unsigned: the bytes asked for
         .code
 
 ;-----------------------------------------------------------------------------
-; Take read()'s or write()'s arguments.
+; Take the arguments of read() or write(), which call this first. Both take
+; (int fd, void* buf, unsigned count); write()'s buf is const.
 ;
-; Signature:    int __fastcall__ read (int fd, void* buf, unsigned count), and
-;               write's
 ; Prepare:      open(), for a file; the console's descriptors (0-2) are open
 ;               from the start
 ; Input:        C stack       int       file descriptor
 ;               C stack       void*     buffer
 ;               X:A           unsigned  byte count
-; Output:       ptr1          byte*     buf (rwfile's buffer)
-;               count         unsigned  count
+; Output:       ptr1          byte*     the buffer (rwfile's)
+;               count         unsigned  the byte count
 ;               C             flag      set: fd isn't open (getfd)
 ;               A             byte      if C set: the errno code (EBADF); else
 ;                                       fdtab's REF_NUM
