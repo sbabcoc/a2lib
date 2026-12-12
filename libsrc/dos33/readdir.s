@@ -102,8 +102,8 @@ entry:  tax
 :       ldy     #CATENTRY::TRACK
         lda     (catentry),y
         jeq     end             ; Never used: end of the catalog
-        cmp     #$FF
-        jeq     next            ; Deleted
+        cmp     #CAT_DELETED
+        jeq     next
 
         ; d_name: 30 characters, bit 7 cleared, trailing blanks removed.
         ; name_base = &d_name - CATENTRY::NAME, so that one Y indexes both

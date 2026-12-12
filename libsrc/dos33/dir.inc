@@ -24,12 +24,14 @@ VTOC_TRACK      = 17            ; The VTOC: track 17, sector 0
 
 ; A catalog file entry
 .struct CATENTRY
-        TRACK   .byte           ; T/S list track ($00 unused, $FF deleted)
+        TRACK   .byte           ; T/S list track; $00 unused, or CAT_DELETED
         SECTOR  .byte           ; T/S list sector
         TYPE    .byte           ; Type in catalog coding; bit 7 = locked
         NAME    .res ::NAME_LEN
         LENGTH  .word           ; Length in sectors
 .endstruct
+
+CAT_DELETED     = $FF           ; CATENTRY::TRACK of a deleted file
 
 ; A catalog sector: a link to the next, then as many file entries as fit
 .struct CATSECTOR

@@ -3614,6 +3614,16 @@ IDENTICAL, every module and program.
 Verified: `tools/samebytes.sh` against `d7b98ba` reports the tree
 IDENTICAL, every module and program.
 
+### 10.61 The deleted-entry marker by name
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/dir.inc` | `CAT_DELETED` ($FF): `CATENTRY::TRACK` of a deleted file ("Beneath Apple DOS" ch. 4) |
+| `libsrc/dos33/readdir.s` | `cmp #CAT_DELETED` in place of `cmp #$FF` |
+
+Verified: `tools/samebytes.sh` against `186161f` reports the tree
+IDENTICAL, every module and program.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,
