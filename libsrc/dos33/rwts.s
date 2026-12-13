@@ -35,6 +35,12 @@ rwts_read:
         sty     iob
         sta     iob+1
 
+        ; TYPE through SECTOR, one after another
+        .assert IOB::SLOT = IOB::TYPE + 1, error
+        .assert IOB::DRIVE = IOB::SLOT + 1, error
+        .assert IOB::VOLUME = IOB::DRIVE + 1, error
+        .assert IOB::TRACK = IOB::VOLUME + 1, error
+        .assert IOB::SECTOR = IOB::TRACK + 1, error
         ldy     #IOB::TYPE
         lda     #IOB_TABLE
         sta     (iob),y
@@ -45,10 +51,6 @@ rwts_read:
         asl
         asl
         sta     (iob),y
-        .assert IOB::DRIVE = IOB::SLOT + 1, error
-        .assert IOB::VOLUME = IOB::DRIVE + 1, error
-        .assert IOB::TRACK = IOB::VOLUME + 1, error
-        .assert IOB::SECTOR = IOB::TRACK + 1, error
         iny
         lda     rwts_drive
         sta     (iob),y
