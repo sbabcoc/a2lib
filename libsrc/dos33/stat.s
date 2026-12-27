@@ -101,7 +101,12 @@ _stat:
         lda     stbuf+1
         sta     statbuf+1
 
-        ; st_dev
+        ; st_dev, the slot and drive packed into a byte:
+        ;
+        ;   %0000dsss   sss: the slot (1-7)
+        ;               d:   the drive (1-2) less 1
+        ;
+        ; the encoding cc65's stat derives from ProDOS's unit number
         lda     fm_drive
         sec
         sbc     #1
