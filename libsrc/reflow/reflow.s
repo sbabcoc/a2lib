@@ -31,6 +31,7 @@
         .include        "machine.inc"
 
 REFLOW_MAX      = 81            ; Widest width; the word buffer holds 80
+REFLOW_VIEWPORT = 0             ; The visible width (a2reflow.h)
 
         .code
 
@@ -41,8 +42,8 @@ REFLOW_MAX      = 81            ; Widest width; the word buffer holds 80
 ; Signature:    void __fastcall__ reflow_on (unsigned char width)
 ; Input:        A             unsigned char
 ;                                       screen width to wrap for, 2-81 (others
-;                                       are clamped); 0 for the visible width
-;                                       (a2_viewport)
+;                                       are clamped); REFLOW_VIEWPORT for the
+;                                       visible width (a2_viewport)
 ; Output:       maxlen        byte      width - 1, the longest line
 ;               col           byte      the cursor's column (wherex), at most
 ;                                       maxlen
@@ -50,7 +51,7 @@ REFLOW_MAX      = 81            ; Widest width; the word buffer holds 80
 ; Changes:      A, X, Y and flags; wlen and wrapped.
 
 _reflow_on:
-        cmp     #$00
+        cmp     #REFLOW_VIEWPORT
         bne     :+
         jsr     a2_viewport
 :       cmp     #2

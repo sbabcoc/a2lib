@@ -100,7 +100,7 @@ int main (void)
 #endif
 
     clrscr ();
-    reflow_on (0);
+    reflow_on (REFLOW_VIEWPORT);
     printf ("%s", text);
     reflow_off ();
     check ("PARAGRAPH: WORDS WHOLE, < W", paragraph_ok ());
@@ -109,7 +109,7 @@ int main (void)
 #endif
 
     clrscr ();
-    reflow_on (0);
+    reflow_on (REFLOW_VIEWPORT);
     for (i = 0; i < W - 7; ++i) putchar ('A');
     printf (" BCDEFG");
     reflow_off ();
@@ -121,7 +121,7 @@ int main (void)
     check ("REFLOW_OFF: RAW OUTPUT", peek_at (W - 1, 0) == 'G');
 
     clrscr ();
-    reflow_on (0);
+    reflow_on (REFLOW_VIEWPORT);
     for (i = 0; i < W + 5; ++i) putchar ('X');
     reflow_off ();
     check ("LONG WORD BROKEN AT W-1",
@@ -129,13 +129,13 @@ int main (void)
            && peek_at (5, 1) == 'X' && peek_at (6, 1) == ' ');
 
     clrscr ();
-    reflow_on (0);
+    reflow_on (REFLOW_VIEWPORT);
     printf ("NAME?");
     check ("PROMPT SHOWN AT ONCE", peek_at (4, 0) == '?');
     reflow_off ();
 
     clrscr ();
-    reflow_on (0);
+    reflow_on (REFLOW_VIEWPORT);
     printf ("A\n   B");
     reflow_off ();
     check ("INDENT AFTER NEWLINE KEPT", peek_at (3, 1) == 'B');

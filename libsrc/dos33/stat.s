@@ -171,12 +171,10 @@ _stat:
         ; st_blocks: find the file's catalog entry, on the disk open()
         ; used (fm_slot, fm_drive, fm_volume), by the name it parsed
         jsr     dir_at
-        cpx     #$00
-        bne     :+
-        cmp     #$00
-        jeq     error           ; errno set by dir_at
-:       sta     dirp
+        sta     dirp
         stx     dirp+1
+        ora     dirp+1
+        jeq     error           ; NULL: errno set by dir_at
         ; errno 0 tells readdir's end from an error; the caller's errno is
         ; put back on success, since no library function sets it to 0
         ; (ISO C 7.5)

@@ -3670,6 +3670,17 @@ IDENTICAL, every module and program.
 Verified: `tools/samebytes.sh` against `01b66d0` reports the tree
 IDENTICAL, every module and program.
 
+### 10.66 No literal 0 in stat()'s NULL test or reflow_on's width
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/stat.s` | `dir_at`'s result is stored, then its two bytes ORed: zero is NULL. Same size (9 bytes) as the `cpx #$00` / `cmp #$00` test it replaces, and the way `find` already tests `readdir`'s |
+| `include/a2reflow.h`, `libsrc/reflow/reflow.s` | `REFLOW_VIEWPORT` (0): `reflow_on`'s width for the visible width, in C and in the assembly |
+| `test/reflowtest.c` | `reflow_on (REFLOW_VIEWPORT)` in place of `reflow_on (0)` |
+
+`tools/samebytes.sh` reports stat.s and `filetest` DIFFERENT, as expected,
+and everything else IDENTICAL.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,
