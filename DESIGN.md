@@ -3660,6 +3660,16 @@ passes (all 96 checks).
 Verified: `tools/samebytes.sh` against `0aaf6e0` reports the tree
 IDENTICAL, every module and program.
 
+### 10.65 C's failure result by name
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/fm.inc` | `RESULT_FAILED` (-1): the result of a C function that fails, with errno set |
+| `libsrc/dos33/stat.s` | `cpx #>RESULT_FAILED` in place of `cpx #>-1` (10.64) |
+
+Verified: `tools/samebytes.sh` against `01b66d0` reports the tree
+IDENTICAL, every module and program.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

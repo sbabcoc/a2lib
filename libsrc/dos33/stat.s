@@ -83,7 +83,7 @@ _stat:
         jsr     pusha0
         ldy     #.sizeof(OPENARGS)
         jsr     _open
-        cpx     #>-1            ; Is X:A -1 (open() failed)?
+        cpx     #>RESULT_FAILED ; X:A's high byte: did open() fail?
         bne     :+
         rts                     ; -1, errno set by open
 :       sta     fd

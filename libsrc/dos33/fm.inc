@@ -132,6 +132,10 @@ FMS_POSRANGE    = $04           ; POSITION, then range
 ; adjustment can be changed if testing on real DOS shows otherwise.
 FM_WRITE_ADJUST = 1
 
+; The result of a C function that fails, such as open() or read(), with
+; errno set
+RESULT_FAILED   = -1
+
 ; __oserror values: DOS 3.3's own error numbers, as ONERR
 ; reports them and DOS's message table orders them ("Beneath Apple DOS"
 ; ch. 8, $A971); the File Manager's return codes are the first ten. The
