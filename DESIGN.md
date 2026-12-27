@@ -3640,6 +3640,15 @@ IDENTICAL, every module and program.
 Verified: `tools/samebytes.sh` against `6242fbc` reports the tree
 IDENTICAL, every module and program.
 
+### 10.63 stat() returns through cc65's return0 and returnFFFF
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/stat.s` | Its three returns of 0 or -1 (`lda` / `tax` / `rts`, 4 bytes each) jump to cc65's runtime routines `return0` and `returnFFFF` (3 bytes), which name the value. The test of `open()`'s result is `cpx #$FF` with a comment again, in place of 10.62's `#>-1` |
+
+`tools/samebytes.sh` reports stat.s and `filetest`, the program that calls
+stat(), DIFFERENT, as expected.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

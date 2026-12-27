@@ -22,7 +22,7 @@
         .export         _stat
         .import         _open, _close, _lseek
         .import         __readdir_a2lib, __closedir_a2lib
-        .import         popax, pushax, pusha0
+        .import         popax, pushax, pusha0, return0, returnFFFF
 
         .macpack        longbranch
 
@@ -83,7 +83,7 @@ _stat:
         jsr     pusha0
         ldy     #4
         jsr     _open
-        cpx     #>-1
+        cpx     #$FF            ; -1?
         bne     :+
         rts                     ; -1, errno set by open
 :       sta     fd
@@ -239,12 +239,8 @@ notfound:
         sta     ___errno
         lda     saverr+1
         sta     ___errno+1
-        lda     #$00
-        tax
-        rts
-error:  lda     #<-1
-        tax
-        rts
+        jmp     return0
+error:  jmp     returnFFFF
 
         ; Close, keeping lseek's errno, and return -1
 fail:   lda     ___errno
@@ -254,9 +250,7 @@ fail:   lda     ___errno
         jsr     _close
         pla
         sta     ___errno
-        lda     #<-1
-        tax
-        rts
+        jmp     returnFFFF
 
         .bss
 
