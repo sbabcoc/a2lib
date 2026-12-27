@@ -3647,7 +3647,8 @@ IDENTICAL, every module and program.
 | `libsrc/dos33/stat.s` | Its three returns of 0 or -1 (`lda` / `tax` / `rts`, 4 bytes each) jump to cc65's runtime routines `return0` and `returnFFFF` (3 bytes), which name the value. The test of `open()`'s result is `cpx #$FF` with a comment again, in place of 10.62's `#>-1` |
 
 `tools/samebytes.sh` reports stat.s and `filetest`, the program that calls
-stat(), DIFFERENT, as expected.
+stat(), DIFFERENT, as expected. Verified: `make emutest RUNS=filetest`
+passes (all 96 checks).
 
 ## 11. Sources
 
