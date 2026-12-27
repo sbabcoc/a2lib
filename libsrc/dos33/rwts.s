@@ -48,7 +48,9 @@ rwts_read:
         ;
         ;   %0sss0000   sss: the slot (1-7)
         ;
-        ; so that RWTS can add it to the Disk II's I/O addresses ($C080,x)
+        ; that is, slot * SLOT_IO_LEN, so that RWTS reaches the Disk II's
+        ; device-select addresses as SLOT_IO,x
+        .assert SLOT_IO_LEN = 16, error
         iny
         lda     rwts_slot
         asl

@@ -3697,6 +3697,17 @@ slot), and `s70.s`'s four `lsr` take a byte's high nibble.
 Verified: `tools/samebytes.sh` against `0330356` reports the tree
 IDENTICAL, every module and program.
 
+### 10.68 The slots' I/O ranges by name
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/machine.inc` | `SLOT_IO` ($C080) and `SLOT_IO_LEN` (16): slot n's device-select addresses are at `SLOT_IO + n * SLOT_IO_LEN`. `SLOT_ROM` ($C000) and `SLOT_ROM_LEN` ($100): its firmware page is at `SLOT_ROM + n * SLOT_ROM_LEN`. The language card's switches are slot 0's device-select addresses, `SLOT_IO + 0` to `+ 3` |
+| `libsrc/vt/vt.inc` | `VT_SLOT` (3), `VT_ROM` and `VT_IO` from them; the firmware entry points and CRTC registers as offsets from those. Includes `machine.inc` |
+| `libsrc/dos33/rwts.s`, `fm.inc` | `IOB::SLOT` is the slot * `SLOT_IO_LEN`, so RWTS reaches the Disk II as `SLOT_IO,x`; `rwts.s` asserts that its four `asl` make that product |
+
+Verified: `tools/samebytes.sh` against `d39dc07` reports the tree
+IDENTICAL, every module and program.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

@@ -44,7 +44,7 @@ NDRIVES         = 2             ; Drives 1-2
 ; RWTS's input/output control block ("Beneath Apple DOS" ch. 6, "IOB")
 .struct IOB
         TYPE      .byte         ; Table type, must be IOB_TABLE
-        SLOT      .byte         ; Slot * 16
+        SLOT      .byte         ; Slot * SLOT_IO_LEN
         DRIVE     .byte         ; Drive (1 or 2)
         VOLUME    .byte         ; Volume expected (0 = any)
         TRACK     .byte

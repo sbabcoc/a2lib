@@ -5,13 +5,19 @@
 ; details, see section 3.4 of DESIGN.
 ;
 
-; Slot 3 ROM page: Pascal 1.1 signature and entry points
-VT_ID0          := $C305        ; $38
-VT_ID1          := $C307        ; $18
-VT_ID2          := $C30B        ; $01 (Pascal 1.1 firmware)
-VT_ID3          := $C30C        ; $82 (80-column card, VideoTerm)
-VT_INIT         := $C311        ; Pascal INIT: JMP $C800
-VT_WRITE        := $C31C        ; Pascal WRITE: JSR $C9A7, character in A
+        .include        "machine.inc"
+
+VT_SLOT         = 3
+VT_ROM          := SLOT_ROM + VT_SLOT * SLOT_ROM_LEN    ; $C300
+VT_IO           := SLOT_IO + VT_SLOT * SLOT_IO_LEN      ; $C0B0
+
+; The card's firmware page: Pascal 1.1 signature and entry points
+VT_ID0          := VT_ROM + $05 ; $38
+VT_ID1          := VT_ROM + $07 ; $18
+VT_ID2          := VT_ROM + $0B ; $01 (Pascal 1.1 firmware)
+VT_ID3          := VT_ROM + $0C ; $82 (80-column card, VideoTerm)
+VT_INIT         := VT_ROM + $11 ; Pascal INIT: JMP $C800
+VT_WRITE        := VT_ROM + $1C ; Pascal WRITE: JSR $C9A7, character in A
 
 ; Firmware variables (screen holes, slot 3)
 VT_BASEL        := $047B        ; VRAM address of the cursor's line (low)
@@ -20,10 +26,10 @@ VT_CHORZ        := $057B        ; Cursor column (80 = wrap pending)
 VT_CVERT        := $05FB        ; Cursor row
 VT_POFF         := $077B        ; Power-on marker ($30 in bits 3-7 = set up)
 
-; Card I/O (device select, slot 3)
-VT_CRTCREG      := $C0B0        ; CRTC register index; read $C0B0 + 4 * n
+; The card's device-select addresses
+VT_CRTCREG      := VT_IO + 0    ; CRTC register index; read VT_CRTCREG + 4 * n
                                 ; selects VRAM page n into $CC00-$CDFF
-VT_CRTCDATA     := $C0B1        ; CRTC register data
+VT_CRTCDATA     := VT_IO + 1    ; CRTC register data
 VT_WINDOW       := $CC00        ; 512-byte VRAM window
 VT_AN0OFF       := $C058        ; Annunciator 0: 40-column display
 CLRROM          := $CFFF        ; Turns off all cards' $C800 ROMs

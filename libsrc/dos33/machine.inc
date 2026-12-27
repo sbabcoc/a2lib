@@ -7,16 +7,25 @@
 .ifndef MACHINE_INC
 MACHINE_INC = 1
 
+; Slot I/O. Slot n (1-7) has SLOT_IO_LEN device-select addresses at
+; SLOT_IO + n * SLOT_IO_LEN, and a firmware page at
+; SLOT_ROM + n * SLOT_ROM_LEN. Slot 0's device-select addresses are the
+; language card's soft switches.
+SLOT_IO         := $C080        ; Slot 0's device-select addresses
+SLOT_IO_LEN     = 16
+SLOT_ROM        := $C000        ; Slot n's firmware page: $Cn00
+SLOT_ROM_LEN    = $100
+
 ; Language card soft switches ("Apple II Reference Manual"), each named for
 ; what it does to reads and to writes. cc65 runs with bank 2 enabled for
 ; reading; the File Manager, RWTS and the monitor need ROM. A switch that
 ; write-enables RAM must be read twice. These take the place of
 ; apple2.inc's ROMIN and LCBANK2, whose names don't say that both
 ; write-enable RAM.
-LC_BANK2_RO     := $C080        ; Read bank 2 RAM; RAM write-protected
-LC_ROM_WRAM     := $C081        ; Read ROM; write bank 2 RAM (read twice)
-LC_ROM_RO       := $C082        ; Read ROM; RAM write-protected
-LC_BANK2_RW     := $C083        ; Read and write bank 2 RAM (read twice)
+LC_BANK2_RO     := SLOT_IO + 0  ; Read bank 2 RAM; RAM write-protected
+LC_ROM_WRAM     := SLOT_IO + 1  ; Read ROM; write bank 2 RAM (read twice)
+LC_ROM_RO       := SLOT_IO + 2  ; Read ROM; RAM write-protected
+LC_BANK2_RW     := SLOT_IO + 3  ; Read and write bank 2 RAM (read twice)
 
 ; Monitor and DOS entry points
 MON_COUT        := $FDED        ; COUT: through CSW, so through DOS's intercept
