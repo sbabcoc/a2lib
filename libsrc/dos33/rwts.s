@@ -44,7 +44,12 @@ rwts_read:
         ldy     #IOB::TYPE
         lda     #IOB_TABLE
         sta     (iob),y
-        iny                     ; IOB::SLOT
+        ; IOB::SLOT, the slot in the high nibble:
+        ;
+        ;   %0sss0000   sss: the slot (1-7)
+        ;
+        ; so that RWTS can add it to the Disk II's I/O addresses ($C080,x)
+        iny
         lda     rwts_slot
         asl
         asl
