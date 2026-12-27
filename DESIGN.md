@@ -3708,6 +3708,17 @@ IDENTICAL, every module and program.
 Verified: `tools/samebytes.sh` against `d39dc07` reports the tree
 IDENTICAL, every module and program.
 
+### 10.69 SEEK_END and the VideoTerm's control codes by name
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/stat.s` | `SEEK_END` from cc65's `stdio.inc`, as `lseek.s` uses, in place of `#1` |
+| `libsrc/vt/vt.inc` | `VT_CLEAR` ($0C), `VT_GOTOXY` ($1E) and `VT_XY_BIAS` (32): the firmware's control codes, and what GOTOXY adds to the column and row |
+| `libsrc/vt/vt.s`, `clrscr.s`, `cputc.s`; `libsrc/s80/clrscr.s`, `cputc.s` | Those names, and `machine.inc`'s `HI_LF` and `HI_BS`, in place of `$0C`, `$1E`, 32, `$8A` and `$88` |
+
+Verified: `tools/samebytes.sh` against `e35baea` reports the tree
+IDENTICAL, every module and program.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

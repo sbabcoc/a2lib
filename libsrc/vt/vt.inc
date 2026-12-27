@@ -26,6 +26,11 @@ VT_CHORZ        := $057B        ; Cursor column (80 = wrap pending)
 VT_CVERT        := $05FB        ; Cursor row
 VT_POFF         := $077B        ; Power-on marker ($30 in bits 3-7 = set up)
 
+; Firmware control codes (vt_write)
+VT_CLEAR        = $0C           ; Clear the screen and home the cursor
+VT_GOTOXY       = $1E           ; Move the cursor: then column and row, each
+VT_XY_BIAS      = 32            ; ... plus VT_XY_BIAS
+
 ; The card's device-select addresses
 VT_CRTCREG      := VT_IO + 0    ; CRTC register index; read VT_CRTCREG + 4 * n
                                 ; selects VRAM page n into $CC00-$CDFF

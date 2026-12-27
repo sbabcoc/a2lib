@@ -230,7 +230,7 @@ vt_r10: ldx     #10
         rts
 
 ;-----------------------------------------------------------------------------
-; Move the card's cursor, with the firmware's GOTOXY ($1E).
+; Move the card's cursor, with the firmware's VT_GOTOXY.
 ;
 ; Input:        X             byte      the column, 0-79
 ;               A             byte      the row, 0-23
@@ -240,15 +240,15 @@ vt_goto:
         pha
         txa
         pha
-        lda     #$1E            ; GOTOXY: column + 32, then row + 32
+        lda     #VT_GOTOXY
         jsr     vt_write
-        pla
+        pla                     ; Column
         clc
-        adc     #32
+        adc     #VT_XY_BIAS
         jsr     vt_write
-        pla
+        pla                     ; Row
         clc
-        adc     #32
+        adc     #VT_XY_BIAS
         jmp     vt_write
 
 ;-----------------------------------------------------------------------------

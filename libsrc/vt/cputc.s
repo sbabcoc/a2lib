@@ -266,7 +266,7 @@ vtdirect:
 ; Changes:      A and flags; the cursor.
 
 vtnewline:
-        lda     #$8A            ; Line feed
+        lda     #HI_LF
         jmp     vt_write
 
 ;-----------------------------------------------------------------------------
@@ -277,5 +277,5 @@ vtnewline:
 
 vtput:  jsr     vt_screen
         jsr     vt_write
-        lda     #$88            ; Backspace
+        lda     #HI_BS          ; Back over it
         jmp     vt_write

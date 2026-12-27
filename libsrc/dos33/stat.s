@@ -30,6 +30,7 @@
         .include        "errno.inc"
         .include        "fcntl.inc"
         .include        "filedes.inc"
+        .include        "stdio.inc"
         .include        "stat.inc"
         .include        "fm.inc"
         .include        "dir.inc"
@@ -153,7 +154,7 @@ _stat:
         tax
         jsr     pushax          ; High word of offset
         jsr     pushax          ; Low word
-        lda     #1              ; SEEK_END
+        lda     #SEEK_END
         ldx     #$00
         jsr     _lseek
         sta     size_low

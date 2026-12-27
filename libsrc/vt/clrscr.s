@@ -24,5 +24,5 @@ _clrscr:
         bit     vt_active
         bmi     :+
         jmp     HOME
-:       lda     #$0C
+:       lda     #VT_CLEAR
         jmp     vt_write
