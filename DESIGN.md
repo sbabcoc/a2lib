@@ -3682,6 +3682,21 @@ IDENTICAL, every module and program.
 and everything else IDENTICAL. Verified: `make emutest RUNS=filetest`
 passes.
 
+### 10.67 Shifts that multiply or divide by a size assert the size
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/stat.s` | Asserts `.sizeof(FD) = 4` before the two `asl` that turn fd into its fdtab offset; includes `filedes.inc` for it |
+| `libsrc/dos33/open.s` | The same before the two `lsr` that turn the offset back into fd |
+| `libsrc/s70/s70.s` | The font's sizes by name: `GLYPHS` (96), `GLYPH_LEN` (8 bytes, one per scanline), `GLYPH_PAGE` (glyphs to a page) and `FONT_LEN`. The glyph lookup's three `asl` and five `lsr`, `_s70_font`'s page count, the blank glyph and `disp_init`'s three-page copy assert them |
+
+The other runs of shifts are not sizes: `rwts.s`'s four `asl` put the slot
+in the IOB's high nibble, `stat.s`'s three make `st_dev` (drive above
+slot), and `s70.s`'s four `lsr` take a byte's high nibble.
+
+Verified: `tools/samebytes.sh` against `0330356` reports the tree
+IDENTICAL, every module and program.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

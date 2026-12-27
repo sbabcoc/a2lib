@@ -58,6 +58,13 @@ ROW23           = HGR + $03D0   ; Row 23, scanline 0
 BARLINE         = ROW23 + 7 * SCANLINE ; Row 23, scanline 7
 BLINK_TICKS     = MS_TICKS(250)
 
+; The font: GLYPHS glyphs of GLYPH_LEN bytes, one per scanline; GLYPH_PAGE of
+; them to a page
+GLYPHS          = 96
+GLYPH_LEN       = 8
+GLYPH_PAGE      = 256 / GLYPH_LEN
+FONT_LEN        = GLYPHS * GLYPH_LEN
+
         .segment        "ONCE"
 
 ;-----------------------------------------------------------------------------
@@ -70,6 +77,7 @@ BLINK_TICKS     = MS_TICKS(250)
 ;               switches.
 
 disp_init:
+        .assert FONT_LEN = 3 * 256, error ; Three pages, copied together
         ldx     #$00
 :       lda     s70_deffont,x
         sta     font,x
@@ -131,12 +139,13 @@ disp_cell:
 :       sec
         sbc     #$20
         tay
-        and     #$1F            ; Offset in its page: (glyph & 31) * 8
+        .assert GLYPH_LEN = 8 && GLYPH_PAGE = 32, error
+        and     #GLYPH_PAGE - 1 ; Offset in its page, * GLYPH_LEN
         asl
         asl
         asl
         sta     fidx
-        tya                     ; Page: glyph / 32
+        tya                     ; Page: glyph / GLYPH_PAGE
         lsr
         lsr
         lsr
@@ -605,7 +614,8 @@ _s70_font:
         sta     dest
         lda     #>font
         sta     dest+1
-        lda     #3              ; 768 bytes
+        .assert <FONT_LEN = 0, error
+        lda     #>FONT_LEN      ; Pages
         sta     pages
         ldy     #$00
 @byte:  lda     (source),y
@@ -624,7 +634,7 @@ _s70_font:
         dec     pages
         bne     @byte
         lda     #$00            ; Blank cells are skipped, not drawn
-        ldy     #7
+        ldy     #GLYPH_LEN - 1  ; Glyph 0, the space
 :       sta     font,y
         dey
         bpl     :-
@@ -711,7 +721,7 @@ ccrow:          .res    1       ; The cursor's row
 
         .segment        "LOWBSS"
 
-font:           .res    96 * 8  ; byte[768]: the font, bits 0-3 used
+font:           .res    FONT_LEN        ; byte[768]: the font, bits 0-3 used
 sext:           .res    S80_ROWS ; byte[24]: one past each row's last
                                 ; byte written since it was cleared
 barpat:         .res    40      ; byte[40]: the gauge's bar

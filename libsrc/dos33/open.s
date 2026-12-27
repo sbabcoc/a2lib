@@ -241,7 +241,8 @@ done:   ldy     #FCB::HDRLEN
         tya
         ora     #REF_FILE
         sta     fdtab + FD::REF_NUM,y
-        tya
+        .assert .sizeof(FD) = 4, error
+        tya                     ; fd: the offset / .sizeof(FD)
         lsr
         lsr
         ldx     #$00

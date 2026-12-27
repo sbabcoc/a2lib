@@ -29,6 +29,7 @@
         .include        "zeropage.inc"
         .include        "errno.inc"
         .include        "fcntl.inc"
+        .include        "filedes.inc"
         .include        "stat.inc"
         .include        "fm.inc"
         .include        "dir.inc"
@@ -88,7 +89,9 @@ _stat:
         rts                     ; -1, errno set by open
 :       sta     fd
 
-        ; Fields from the control block and the parsed name
+        ; Fields from the control block and the parsed name. The fdtab
+        ; entry's offset is fd * .sizeof(FD)
+        .assert .sizeof(FD) = 4, error
         asl
         asl
         tay
