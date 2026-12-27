@@ -3624,6 +3624,22 @@ IDENTICAL, every module and program.
 Verified: `tools/samebytes.sh` against `186161f` reports the tree
 IDENTICAL, every module and program.
 
+### 10.62 The $FF values by name
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/machine.inc` | `STACK_EMPTY` (S for an empty stack) and `CURLIN_DIRECT` (CURLIN+1 while BASIC runs a typed command) |
+| `libsrc/dos33/exec.s` | The two names in place of `$FF` |
+| `libsrc/dos33/stat.s` | -1 as `#<-1` and `#>-1` |
+| `libsrc/timer/timer.inc` | `TIMER_NONE` and `CLOCK_UNSET`, the C headers' `A2_TIMER_NONE` and `A2_CLOCK_UNSET` |
+| `libsrc/timer/timer.s`, `settime.s`, `libsrc/s80/s80.s` | The names in place of `$FF`; `s80.s` asserts that bit 7 tells `TIMER_NONE` from a slot, as its tests of `gslot` assume |
+| `libsrc/vt/vt.inc`, `vt.s`, `libsrc/s70/s70.s` | `UCMASK_KEEP`: the value of cc65's `uppercasemask` that keeps lowercase |
+
+`crt0.s`'s `ldx #$FF` is stock code (VENDORED.md), so it stays.
+
+Verified: `tools/samebytes.sh` against `6242fbc` reports the tree
+IDENTICAL, every module and program.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

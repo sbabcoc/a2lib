@@ -87,7 +87,7 @@ was80:  lda     #$80
         jsr     vt_r10
 
         ; The card displays lowercase
-        lda     #$FF
+        lda     #UCMASK_KEEP
         sta     uppercasemask
 
         ; COUT to the card

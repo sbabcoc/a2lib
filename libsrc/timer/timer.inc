@@ -19,6 +19,8 @@ TICK_MSDEN      = TICK_MS * TICK_DEN + TICK_NUM ; ms per tick * TICK_DEN
 .define MS_TICKS(ms) ((ms) * TICK_DEN + TICK_MSDEN / 2) / TICK_MSDEN
 
 NSLOT           = 4             ; Timer slots
+TIMER_NONE      = $FF           ; No slot (C: A2_TIMER_NONE)
+CLOCK_UNSET     = $FFFFFFFF     ; a2_clock_age: never set (C: A2_CLOCK_UNSET)
 
 ; Slot flags
 TF_ALLOC        = $80           ; Slot in use

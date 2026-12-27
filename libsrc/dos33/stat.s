@@ -83,7 +83,7 @@ _stat:
         jsr     pusha0
         ldy     #4
         jsr     _open
-        cpx     #$FF
+        cpx     #>-1
         bne     :+
         rts                     ; -1, errno set by open
 :       sta     fd
@@ -242,7 +242,7 @@ notfound:
         lda     #$00
         tax
         rts
-error:  lda     #$FF
+error:  lda     #<-1
         tax
         rts
 
@@ -254,7 +254,7 @@ fail:   lda     ___errno
         jsr     _close
         pla
         sta     ___errno
-        lda     #$FF
+        lda     #<-1
         tax
         rts
 

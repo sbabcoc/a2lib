@@ -169,7 +169,7 @@ stub:   ldx     #code - 1
         ; Point of no return. As cc65's exec(): reset the stack, keep up to
         ; 127 bytes of cmdline (terminator included) in the stack page, and
         ; finish in the stub after the C library has shut down.
-        ldx     #$FF
+        ldx     #STACK_EMPTY
         txs
         ldy     #$00
         lda     cmdline+1       ; NULL?
@@ -263,7 +263,7 @@ source:
 
         ; Then DOS's state as when the command is typed at the ] prompt,
         ; so a DOS error ends there instead of in Applesoft
-        lda     #$FF
+        lda     #CURLIN_DIRECT
         sta     CURLIN+1
         lda     #$DD            ; ']'
         sta     PROMPT

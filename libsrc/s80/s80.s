@@ -104,7 +104,9 @@ s80done:
         lda     #$00            ; No text marker after exit
         sta     s80_marker
 
-        ; Remove the gauge, if shown
+        ; Remove the gauge, if shown. Here and in gauge_show, bit 7 of gslot
+        ; tells TIMER_NONE from a slot
+        .assert (TIMER_NONE & $80) <> 0 && NSLOT <= $80, error
         bit     gslot
         bmi     :+
         jsr     gauge_hide
@@ -508,8 +510,8 @@ gauge_show:
         lda     #$00            ; One-shot
         sta     tmr_per
         jsr     a2_timer_arm
-        cmp     #$FF
-        beq     :+              ; No free slot: no gauge
+        cmp     #TIMER_NONE
+        beq     :+              ; No gauge
         sta     gslot
         jmp     disp_gauge_draw
 :       rts
@@ -518,11 +520,11 @@ gauge_show:
 ; The gauge's timer callback, also used at exit: forget the slot (a one-shot
 ; frees its own) and have the display remove the gauge.
 ;
-; Output:       gslot         byte      $FF
+; Output:       gslot         byte      TIMER_NONE
 ; Changes:      A, X, Y and flags; the display.
 
 gauge_hide:
-        lda     #$FF            ; The one-shot has freed its slot
+        lda     #TIMER_NONE     ; The one-shot has freed its slot
         sta     gslot
         jmp     disp_gauge_erase
 
@@ -614,7 +616,7 @@ s80_x:          .byte   $00     ; The cursor's column; 80: wrap pending
 s80_y:          .byte   $00     ; The cursor's row
 s80_left:       .byte   $00     ; The leftmost visible column
 s80_follow:     .byte   $80     ; Bit 7: follow the cursor
-gslot:          .byte   $FF     ; Gauge's timer slot; bit 7: none
+gslot:          .byte   TIMER_NONE      ; Gauge's timer slot; bit 7: none
 need:           .byte   $00     ; s80_show: the column to reach
 
         .segment        "LOWBSS"

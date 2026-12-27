@@ -47,6 +47,10 @@ DOS_VINT        := $9D04        ; 48K DOS 3.3: address of its video intercept
         .global         vt_r10           ; Set the cursor's mode
         .global         vt_screen        ; A screen code as the card shows it
 
+; cc65's uppercasemask, which its output ANDs each character with: its
+; default, $DF, forces uppercase
+UCMASK_KEEP     = $FF           ; Keep lowercase
+
 ; Output hooks, for the VideoTerm and Soft-70
         .global         a2_savehooks     ; Keep CSW and DOS's true hook
         .global         a2_hookout       ; Install an output routine

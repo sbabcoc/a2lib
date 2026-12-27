@@ -67,7 +67,8 @@ _clock_settime:
 _a2_clock_age:
         bit     clk_isset
         bmi     :+
-        lda     #$FF            ; A2_CLOCK_UNSET
+        .assert CLOCK_UNSET = $FFFFFFFF, error
+        lda     #<CLOCK_UNSET   ; All four bytes
         sta     sreg
         sta     sreg+1
         tax

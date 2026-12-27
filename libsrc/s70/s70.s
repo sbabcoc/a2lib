@@ -79,7 +79,7 @@ disp_init:
         sta     font+$200,x
         inx
         bne     :-
-        lda     #$FF            ; The font has lowercase
+        lda     #UCMASK_KEEP    ; The font has lowercase
         sta     uppercasemask
         jsr     hclear          ; Clear before showing
         bit     HIRES

@@ -462,8 +462,8 @@ dv:     asl     prod
 ;               tmr_fn        void (*)()
 ;                                       the callback
 ;               tmr_per       byte      nonzero: periodic
-; Output:       A             byte      the handle (the slot), or $FF if no
-;                                       slot is free
+; Output:       A             byte      the handle (the slot), or TIMER_NONE
+;                                       if no slot is free
 ;               X             byte      0
 ; Changes:      Flags; the slot and nact. Leaves the zero page alone.
 
@@ -474,7 +474,7 @@ a2_timer_arm:
         inx
         cpx     #NSLOT
         bne     :-
-        lda     #$FF            ; No free slot
+        lda     #TIMER_NONE
         ldx     #$00
         rts
 found:  lda     tmr_ticks

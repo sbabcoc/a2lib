@@ -28,9 +28,11 @@ DOS_CONNECT     := $03EA        ; Reconnect DOS's I/O intercepts (page 3 vector)
 HIGHDS          := $94          ; One past the destination's last byte
 HIGHTR          := $96          ; One past the source's last byte
 LOWTR           := $9B          ; The source's first byte
+CURLIN_DIRECT   = $FF           ; CURLIN+1 while BASIC runs a typed command
 
 ; Pages exec() uses after the C library has shut down
 STACK_PAGE      := $0100        ; Hardware stack page: exec()'s saved cmdline
+STACK_EMPTY     = $FF           ; S for an empty stack: next push to $01FF
 BASIC_BUF       := $0200        ; GETLN's buffer: where DOS collects a command
 
 ; Characters as the monitor and DOS use them: high bit set
