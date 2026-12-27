@@ -3679,7 +3679,8 @@ IDENTICAL, every module and program.
 | `test/reflowtest.c` | `reflow_on (REFLOW_VIEWPORT)` in place of `reflow_on (0)` |
 
 `tools/samebytes.sh` reports stat.s and `filetest` DIFFERENT, as expected,
-and everything else IDENTICAL.
+and everything else IDENTICAL. Verified: `make emutest RUNS=filetest`
+passes.
 
 ## 11. Sources
 
