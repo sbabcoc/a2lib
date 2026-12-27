@@ -3650,6 +3650,16 @@ IDENTICAL, every module and program.
 stat(), DIFFERENT, as expected. Verified: `make emutest RUNS=filetest`
 passes (all 96 checks).
 
+### 10.64 stat()'s call to open() by name
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/fm.inc` | `OPENARGS` (10.58), moved from `open.s`, which still uses it |
+| `libsrc/dos33/stat.s` | Its call to `_open` passes `.sizeof(OPENARGS)` in Y in place of 4, and tests the result with `cpx #>-1` in place of `cpx #$FF` (10.63) |
+
+Verified: `tools/samebytes.sh` against `0aaf6e0` reports the tree
+IDENTICAL, every module and program.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

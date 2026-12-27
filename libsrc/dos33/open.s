@@ -30,13 +30,6 @@
         .include        "filedes.inc"
         .include        "fm.inc"
 
-; open()'s fixed arguments on the C stack, in the order _open pops them. The
-; variadic ones (the mode) are on top of them, and are dropped.
-.struct OPENARGS
-        FLAGS   .word           ; int flags
-        NAME    .addr           ; const char* name
-.endstruct
-
         .code
 
 ;-----------------------------------------------------------------------------

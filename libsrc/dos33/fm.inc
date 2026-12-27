@@ -177,6 +177,13 @@ FMT_TYPE_MASK   = $7F           ; AND mask: the type without the lock bit
 NAME_LEN        = 30
 
 ; ------------------------------------------------------------------------
+; open()'s fixed arguments on the C stack, in the order _open pops them. The
+; variadic ones (the mode) are on top of them, and are dropped.
+.struct OPENARGS
+        FLAGS   .word           ; int flags
+        NAME    .addr           ; const char* name
+.endstruct
+
 ; The hidden headers at the start of B, A and I files ("Beneath Apple DOS"
 ; ch. 4)
 .struct BINHDR                  ; B files

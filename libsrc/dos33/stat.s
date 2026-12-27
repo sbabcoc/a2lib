@@ -81,9 +81,9 @@ _stat:
         jsr     pushax
         lda     #O_RDONLY
         jsr     pusha0
-        ldy     #4
+        ldy     #.sizeof(OPENARGS)
         jsr     _open
-        cpx     #$FF            ; -1?
+        cpx     #>-1            ; Is X:A -1 (open() failed)?
         bne     :+
         rts                     ; -1, errno set by open
 :       sta     fd
