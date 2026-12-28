@@ -3727,6 +3727,7 @@ IDENTICAL, every module and program.
 |---|---|
 | `libsrc/dos33/write.s` | The device loop is cc65's as fixed for issue #3051 (commit 2fa92f9, pull request #3052): it adds one to both bytes of the count and enters the loop at the count-down, so a zero count writes nothing. It replaces a2lib's own fix (10.28); `write.o` is 7 bytes smaller |
 | `libsrc/dos33/VENDORED.md` | The device loop is no longer a difference from stock |
+| `libsrc/dos33/write.s` | Its file header no longer describes a2lib's own loop; it points to 4.2 |
 
 `tools/samebytes.sh` reports `write.o` and every program that writes to
 the console DIFFERENT, as expected. Verified: `make emutest` passes every

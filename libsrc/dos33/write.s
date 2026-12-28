@@ -3,10 +3,8 @@
 ; Scott Babcock, 2026-11-12
 ;
 ; write() for files and the console, as cc65's without its ProDOS O_APPEND
-; path: a file opened with O_APPEND moves to its end first. The console's loop
-; counts the low byte first, so a count that is a nonzero multiple of 256 no
-; longer writes 256 characters too many, as cc65's did. For details, see
-; record 10.28 of DESIGN.
+; path: the file code moves a file opened with O_APPEND to its end. For
+; details, see section 4.2 of DESIGN.
 ;
 
         .export         _write
