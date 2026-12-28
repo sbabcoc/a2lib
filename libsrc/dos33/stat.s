@@ -155,7 +155,7 @@ _stat:
         jsr     pushax          ; High word of offset
         jsr     pushax          ; Low word
         lda     #SEEK_END
-        ldx     #$00
+        ldx     #$00            ; SEEK_END as an int
         jsr     _lseek
         sta     size_low
         stx     size_high
@@ -174,7 +174,7 @@ _stat:
 
         ; close (fd)
         lda     fd
-        ldx     #$00
+        ldx     #$00            ; fd as an int: 0-7, high byte 0
         jsr     _close
 
         ; st_blocks: find the file's catalog entry, on the disk open()
@@ -253,7 +253,7 @@ error:  jmp     returnFFFF
 fail:   lda     ___errno
         pha
         lda     fd
-        ldx     #$00
+        ldx     #$00            ; fd as an int
         jsr     _close
         pla
         sta     ___errno

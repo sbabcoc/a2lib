@@ -16,6 +16,17 @@ SLOT_IO_LEN     = 16
 SLOT_ROM        := $C000        ; Slot n's firmware page: $Cn00
 SLOT_ROM_LEN    = $100
 
+; Screen holes: text-page bytes the display doesn't show. Slot n's firmware
+; has eight, at SCRNHOLE0 + n through SCRNHOLE7 + n.
+SCRNHOLE0       := $0478
+SCRNHOLE1       := $04F8
+SCRNHOLE2       := $0578
+SCRNHOLE3       := $05F8
+SCRNHOLE4       := $0678
+SCRNHOLE5       := $06F8
+SCRNHOLE6       := $0778
+SCRNHOLE7       := $07F8
+
 ; Language card soft switches ("Apple II Reference Manual"), each named for
 ; what it does to reads and to writes. cc65 runs with bank 2 enabled for
 ; reading; the File Manager, RWTS and the monitor need ROM. A switch that
@@ -31,6 +42,14 @@ LC_BANK2_RW     := SLOT_IO + 3  ; Read and write bank 2 RAM (read twice)
 MON_COUT        := $FDED        ; COUT: through CSW, so through DOS's intercept
 MON_RDKEY       := $FD0C        ; RDKEY: through KSW, so through DOS's intercept
 DOS_CONNECT     := $03EA        ; Reconnect DOS's I/O intercepts (page 3 vector)
+
+; The I/O hooks, and 48K DOS 3.3's copies of the true ones it calls
+CSWL            := $36          ; Output hook
+KSWL            := $38          ; Input hook
+DOS_CSW         := $AA53        ; 48K DOS 3.3: saved true output hook
+DOS_KSW         := $AA55        ; 48K DOS 3.3: saved true input hook
+DOS_VINT        := $9D04        ; 48K DOS 3.3: address of its video intercept
+DOS_KINT        := $9D02        ; 48K DOS 3.3: address of its keyboard intercept
 
 ; Applesoft's pointers for BLTU2, the block move crt0 copies the LC
 ; segment with

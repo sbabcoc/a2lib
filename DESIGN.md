@@ -3733,6 +3733,22 @@ the console DIFFERENT, as expected. Verified: `make emutest` passes every
 run built (`nettest` isn't), 17 on ReplicApple2Plus 1.10.0's runner and
 `wptest`, which needs `--protect`, on 1.12.0's.
 
+### 10.71 Screen holes, the I/O hooks and the tests' addresses by name
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/machine.inc` | `SCRNHOLE0`-`SCRNHOLE7` ($0478-$07F8): slot n's eight screen holes are at `SCRNHOLEi + n`. The I/O hooks and DOS's copies of the true ones (`CSWL`, `KSWL`, `DOS_CSW`, `DOS_KSW`, `DOS_VINT`, `DOS_KINT`), moved from `vt.inc` and `timer.inc` so every module and test has one definition |
+| `libsrc/vt/vt.inc` | The firmware's variables as `SCRNHOLEi + VT_SLOT` in place of $047B and the rest |
+| `libsrc/timer/timer.inc` | Includes `machine.inc`, for the input hooks |
+| `libsrc/dos33/stat.s` | Comments say why `ldx #$00` comes before `_close` and `_lseek`: fd and `SEEK_END` widened to an int |
+| `test/cswcout.s`, `irqtest.s`, `errstub.s` | `machine.inc`'s names in place of their addresses: `LC_ROM_RO`, `LC_BANK2_RO`, `MON_COUT`, `CSWL`, `DOS_CSW`, `DOS_CONNECT`, `CURLIN_DIRECT`; `#']' \| $80` in place of `#$DD` |
+| `Makefile` | `TEST_ASM` (`--asm-include-dir libsrc/dos33`) on the test programs that assemble a test's own `.s`; the IP65 timer driver is assembled with `-I libsrc/dos33`, for `timer.inc` |
+
+`crt0.s`'s literal addresses are stock code (VENDORED.md), so they stay.
+
+Verified: `tools/samebytes.sh` against `84f5276` reports the tree
+IDENTICAL, every module and program.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

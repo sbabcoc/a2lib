@@ -47,6 +47,9 @@ PYTHON ?= python3
 TARGET := apple2
 export AR65 OD65
 
+# The tests' own assembly includes the library's machine.inc
+TEST_ASM := --asm-include-dir libsrc/dos33
+
 # Directory holding the installed cc65 libraries
 CC65_LIB  ?= $(shell $(CL65) --print-target-path)/../lib
 STOCK_LIB := $(CC65_LIB)/$(TARGET).lib
@@ -185,7 +188,7 @@ $(VT_LIB): $(VT_OBJ) build/timer/tick.o build/timer/kbhit.o lib/a2lib-vt.o $(STO
 # link line before IP65's library (libsrc/ip65/a2timer.s)
 $(IP65_OBJ): libsrc/ip65/a2timer.s $(TIMER_INC)
 	@mkdir -p $(@D)
-	$(CA65) -t $(TARGET) -I libsrc/timer -o $@ $<
+	$(CA65) -t $(TARGET) -I libsrc/timer -I libsrc/dos33 -o $@ $<
 
 # Soft-70 with the VideoTerm: vt.s and Soft-70's modules, on the shared
 # 80 x 24 model, and the timer its gauge and cursor use. Programs are
@@ -242,7 +245,7 @@ test: build/test/filetest build/test/vttest build/test/timertest build/test/cswt
 
 build/test/filetest: test/filetest.c test/irqtest.s test/cswcout.s test/coutcount.s $(L_CORE)
 	@mkdir -p $(@D)
-	$(CL65) -t $(TARGET) -O -I include -m $@.map -o $@ test/filetest.c test/irqtest.s test/cswcout.s test/coutcount.s $(L_CORE)
+	$(CL65) -t $(TARGET) -O -I include $(TEST_ASM) -m $@.map -o $@ test/filetest.c test/irqtest.s test/cswcout.s test/coutcount.s $(L_CORE)
 
 build/test/vttest: test/vttest.c $(L_VT)
 	@mkdir -p $(@D)
@@ -250,7 +253,7 @@ build/test/vttest: test/vttest.c $(L_VT)
 
 build/test/cswtest: test/cswtest.c test/cswcout.s $(L_VT)
 	@mkdir -p $(@D)
-	$(CL65) -t $(TARGET) -O -I include -m $@.map -o $@ test/cswtest.c test/cswcout.s $(L_VT)
+	$(CL65) -t $(TARGET) -O -I include $(TEST_ASM) -m $@.map -o $@ test/cswtest.c test/cswcout.s $(L_VT)
 
 build/test/reflowtest: test/reflowtest.c $(L_REFLOW)
 	@mkdir -p $(@D)
@@ -266,7 +269,7 @@ build/test/s70test: test/vttest.c $(L_S70)
 
 build/test/cswstest: test/cswtest.c test/cswcout.s $(L_S70)
 	@mkdir -p $(@D)
-	$(CL65) -t $(TARGET) $(S70_LINK) -O -I include -DS70 -m $@.map -o $@ test/cswtest.c test/cswcout.s $(L_S70)
+	$(CL65) -t $(TARGET) $(S70_LINK) -O -I include $(TEST_ASM) -DS70 -m $@.map -o $@ test/cswtest.c test/cswcout.s $(L_S70)
 
 build/test/reflows70: test/reflowtest.c lib/a2lib-soft70.o lib/a2lib-reflow.o $(VTS70_LIB) $(REFLOW_LIB) $(DOS33_LIB)
 	@mkdir -p $(@D)
@@ -338,15 +341,15 @@ clean:
 # without the stub's reset
 build/test/bloadprobe: test/bloadprobe.c test/cswcout.s $(L_CORE)
 	@mkdir -p $(@D)
-	$(CL65) -t $(TARGET) -O -I include -m $@.map -o $@ test/bloadprobe.c test/cswcout.s $(L_CORE)
+	$(CL65) -t $(TARGET) -O -I include $(TEST_ASM) -m $@.map -o $@ test/bloadprobe.c test/cswcout.s $(L_CORE)
 
 build/test/errprobe: test/errprobe.c test/errstub.s $(L_CORE)
 	@mkdir -p $(@D)
-	$(CL65) -t $(TARGET) -O -I include -m $@.map -o $@ test/errprobe.c test/errstub.s $(L_CORE)
+	$(CL65) -t $(TARGET) -O -I include $(TEST_ASM) -m $@.map -o $@ test/errprobe.c test/errstub.s $(L_CORE)
 
 build/test/errproberaw: test/errprobe.c test/errstub.s $(L_CORE)
 	@mkdir -p $(@D)
-	$(CL65) -t $(TARGET) -O -I include -DRAW -m $@.map -o $@ test/errprobe.c test/errstub.s $(L_CORE)
+	$(CL65) -t $(TARGET) -O -I include $(TEST_ASM) -DRAW -m $@.map -o $@ test/errprobe.c test/errstub.s $(L_CORE)
 
 # exec() under DOS 3.3 (DESIGN.md 5.10): exectest execs argtest with
 # arguments (also with the VideoTerm backend); execatest execs an

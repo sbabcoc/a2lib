@@ -12,6 +12,7 @@
         .import         done
 
         .include        "apple2.inc"
+        .include        "machine.inc"
 
 ERRFLG  := $D8                  ; Applesoft: bit 7 set while ONERR is active
 
@@ -40,12 +41,12 @@ _errprobe_arm:
 ; branches inside it; its data is addressed at target.
 
 source:
-        jsr     $03EA           ; Reconnect DOS's intercepts (DESIGN.md 5.10, 8)
+        jsr     DOS_CONNECT     ; DESIGN.md 5.10, 8
         bit     flag_t
         bpl     @send
-        lda     #$FF            ; As if typed at the ] prompt (5.10, 9)
+        lda     #CURLIN_DIRECT  ; As if typed at the ] prompt (5.10, 9)
         sta     CURLIN+1
-        lda     #$DD            ; ']'
+        lda     #']' | $80
         sta     PROMPT
         lda     #$00
         sta     ERRFLG
@@ -53,7 +54,7 @@ source:
 @next:  lda     cmd_t,x
         beq     @done
         ora     #$80
-        jsr     $FDED           ; COUT; DOS preserves X (it restores registers)
+        jsr     MON_COUT        ; DOS preserves X (it restores registers)
         inx
         bne     @next
 @done:  jmp     DOSWARM         ; Reached only if DOS returns

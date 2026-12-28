@@ -19,12 +19,13 @@ VT_ID3          := VT_ROM + $0C ; $82 (80-column card, VideoTerm)
 VT_INIT         := VT_ROM + $11 ; Pascal INIT: JMP $C800
 VT_WRITE        := VT_ROM + $1C ; Pascal WRITE: JSR $C9A7, character in A
 
-; Firmware variables (screen holes, slot 3)
-VT_BASEL        := $047B        ; VRAM address of the cursor's line (low)
-VT_BASEH        := $04FB        ; ... (high)
-VT_CHORZ        := $057B        ; Cursor column (80 = wrap pending)
-VT_CVERT        := $05FB        ; Cursor row
-VT_POFF         := $077B        ; Power-on marker ($30 in bits 3-7 = set up)
+; Firmware variables, in the card's screen holes
+VT_BASEL        := SCRNHOLE0 + VT_SLOT  ; VRAM address of the cursor's line
+VT_BASEH        := SCRNHOLE1 + VT_SLOT  ; ... (low, then high)
+VT_CHORZ        := SCRNHOLE2 + VT_SLOT  ; Cursor column (80 = wrap pending)
+VT_CVERT        := SCRNHOLE3 + VT_SLOT  ; Cursor row
+VT_POFF         := SCRNHOLE6 + VT_SLOT  ; Power-on marker ($30 in bits 3-7
+                                        ; = set up)
 
 ; Firmware control codes (vt_write)
 VT_CLEAR        = $0C           ; Clear the screen and home the cursor
@@ -45,11 +46,6 @@ R10_BLINK       = $E0           ; The firmware's own setting
 
 VT_COLS         = 80
 VT_ROWS         = 24
-
-; Monitor and DOS
-CSWL            := $36          ; Output hook
-DOS_CSW         := $AA53        ; 48K DOS 3.3: saved true output hook
-DOS_VINT        := $9D04        ; 48K DOS 3.3: address of its video intercept
 
 ; The card
         .global         vt_active        ; Bit 7: the card is in use

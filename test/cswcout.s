@@ -10,22 +10,24 @@
 
         .export         _mon_cout, _csw, _dos_csw
 
+        .include        "machine.inc"
+
         .segment        "LOWCODE"
 
 _mon_cout:
         ora     #$80
-        bit     $C082           ; ROM
-        jsr     $FDED           ; COUT, through CSW
-        bit     $C080           ; LC bank 2, read only
+        bit     LC_ROM_RO
+        jsr     MON_COUT
+        bit     LC_BANK2_RO     ; cc65's state
         rts
 
         .code
 
-_csw:   lda     $36
-        ldx     $37
+_csw:   lda     CSWL
+        ldx     CSWL+1
         rts
 
 _dos_csw:
-        lda     $AA53
-        ldx     $AA54
+        lda     DOS_CSW
+        ldx     DOS_CSW+1
         rts

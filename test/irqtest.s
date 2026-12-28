@@ -27,6 +27,7 @@
         .interruptor    counter
 
         .include        "apple2.inc"
+        .include        "machine.inc"
 
 IRQ_HANDLED = $01
 IRQ_BANKING = $02
@@ -51,9 +52,9 @@ counter:
 :       rts
 
 _irq_rom:
-        bit     $C082           ; ROM
+        bit     LC_ROM_RO
         jsr     simulate
-        bit     $C080           ; LC bank 2, read only (cc65's state)
+        bit     LC_BANK2_RO     ; cc65's state
         lda     result
         ldx     #$00
         rts

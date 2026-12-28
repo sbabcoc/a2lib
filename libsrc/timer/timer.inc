@@ -1,9 +1,11 @@
 ;
 ; The cooperative timer's shared definitions: the tick length, the timer
-; slots' flags, the input hooks the timer replaces, and the symbols that the
-; timer, the software clock and the display libraries share. For details, see
-; section 6.3 of DESIGN.
+; slots' flags, and the symbols that the timer, the software clock and the
+; display libraries share. The input hooks the timer replaces are in
+; machine.inc. For details, see section 6.3 of DESIGN.
 ;
+
+        .include        "machine.inc"
 
 ; Tick length. A tick is one increment of RNDH by a 15-cycle wait loop:
 ; 3,844 cycles, plus the time spent in the tick routine itself (TICK_CYC,
@@ -27,10 +29,6 @@ TF_ALLOC        = $80           ; Slot in use
 TF_ACTIVE       = $40           ; Counting down
 TF_PERIODIC     = $20           ; Restarts when it expires
 TF_DUE          = $01           ; Expired, callback not yet run
-
-KSWL            := $38          ; Input hook
-DOS_KSW         := $AA55        ; 48K DOS 3.3: saved true input hook
-DOS_KINT        := $9D02        ; 48K DOS 3.3: address of its keyboard intercept
 
 ; The tick
         .global         a2_tickhook      ; JSR here from a wait loop
