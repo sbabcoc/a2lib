@@ -3729,7 +3729,9 @@ IDENTICAL, every module and program.
 | `libsrc/dos33/VENDORED.md` | The device loop is no longer a difference from stock |
 
 `tools/samebytes.sh` reports `write.o` and every program that writes to
-the console DIFFERENT, as expected.
+the console DIFFERENT, as expected. Verified: `make emutest` passes every
+run built (`nettest` isn't), 17 on ReplicApple2Plus 1.10.0's runner and
+`wptest`, which needs `--protect`, on 1.12.0's.
 
 ## 11. Sources
 

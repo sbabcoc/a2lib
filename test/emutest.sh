@@ -67,7 +67,7 @@ command -v "$AC" >/dev/null || die "AppleCommander not found: $AC (set AC)"
 #                   BRUN, each step and its argument a field of its own;
 #                   @PORT@ in it is the echo server's port; empty for none.
 #                   --protect and --writable (wptest) need a runner that
-#                   has them: ReplicApple2Plus after 9ca248e
+#                   has them: ReplicApple2Plus 1.12.0 or later
 #   --until text    the runner stops when it is on the screen
 #   pass condition  an ERE the saved screen must match, or several joined
 #                   by " && "; one starting with ! must not match
