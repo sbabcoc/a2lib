@@ -29,7 +29,7 @@ count           = ptr2          ; unsigned: the bytes asked for
 ;               C stack       void*     buffer
 ;               X:A           unsigned  byte count
 ; Output:       ptr1          byte*     the buffer (rwfile's)
-;               count         unsigned  the byte count
+;               ptr2          unsigned  the byte count
 ;               C             flag      set: fd isn't open (getfd)
 ;               A             byte      if C set: the errno code (EBADF); else
 ;                                       fdtab's REF_NUM

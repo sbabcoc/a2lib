@@ -3727,7 +3727,8 @@ IDENTICAL, every module and program.
 |---|---|
 | `libsrc/dos33/write.s` | The device loop is cc65's as fixed for issue #3051 (commit 2fa92f9, pull request #3052): it adds one to both bytes of the count and enters the loop at the count-down, so a zero count writes nothing. It replaces a2lib's own fix (10.28); `write.o` is 7 bytes smaller |
 | `libsrc/dos33/VENDORED.md` | The device loop is no longer a difference from stock |
-| `libsrc/dos33/write.s` | Its file header no longer describes a2lib's own loop; it points to 4.2 |
+| `libsrc/dos33/write.s` | Its file header no longer describes a2lib's own loop; it points to 4.2. Comments say that rwprolog leaves buf in ptr1 and count in ptr2, and that A is REF_NUM (stock called it fd), whose bit 7 marks the console |
+| `libsrc/dos33/rwcommon.s` | rwprolog's header gives the count's place as `ptr2`, not its own alias `count`, which its callers can't see |
 
 `tools/samebytes.sh` reports `write.o` and every program that writes to
 the console DIFFERENT, as expected. Verified: `make emutest` passes every

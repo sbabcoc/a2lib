@@ -40,18 +40,18 @@
 ; Changes:      Y; ptr1 and ptr2; for a file, as rwfile. Pops fd and buf.
 
 _write:
-        ; Get parameters
+        ; Get parameters: buf in ptr1, count in ptr2
         jsr     rwprolog
         bcs     errno
-        tax                     ; Save fd
+        tax                     ; Save REF_NUM
 
         ; Check for write access
         lda     fdtab + FD::FLAGS,y
         and     #O_WRONLY
         beq     einval
 
-        ; Check for device
-        txa                     ; Restore fd
+        ; Check for device: REF_NUM is REF_CONSOLE, bit 7 set
+        txa
         bmi     device
 
         ; Do write
