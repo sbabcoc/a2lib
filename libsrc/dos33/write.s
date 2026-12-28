@@ -67,19 +67,14 @@ device: ldx     ptr2
         stx     rw_count
         sta     rw_count+1
 
-        ; Check for zero count
-        ora     ptr2
-        beq     done
+        ; Fix count to ease counting down
+        inc     ptr2+1
+        inx
 
-        ; Count passes through the low byte: one more if it's nonzero
-        cpx     #$01
-        lda     ptr2+1
-        adc     #$00
-        sta     ptr2+1
-
-        ; Get char from buf
         ldy     #$00
-next:   lda     (ptr1),y
+        beq     check_loop      ; check if we have anything to write
+next:   ; Get char from buf
+        lda     (ptr1),y
 
         ; Replace '\n' with '\r'
         cmp     #$0A
@@ -97,11 +92,12 @@ output: jsr     COUT            ; Preserves X and Y
 
         ; Increment pointer
         iny
-        bne     :+
+        bne     check_loop
         inc     ptr1+1
 
         ; Decrement count
-:       dex
+check_loop:
+        dex
         bne     next
         dec     ptr2+1
         bne     next

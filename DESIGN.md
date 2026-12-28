@@ -3037,7 +3037,9 @@ Found by the line-by-line review and shown in sim65 (the loop extracted
 unchanged) before the test existed. Shown on DOS 3.3 before the fix:
 `make emutest` (filetest) failed 1 of 94 checks, "CONSOLE WRITE 256,
 512". The fixed loop was checked in sim65 for every count from 0 to 2048
-and for 65535. `write.o` grows by 8 bytes.
+and for 65535. `write.o` grows by 8 bytes. Reported upstream as cc65
+issue #3051 (<https://github.com/cc65/cc65/issues/3051>), which cc65 fixed
+with a smaller loop; a2lib now uses it (10.70).
 
 ### 10.29 A disk write-protected while a file is open
 
@@ -3718,6 +3720,16 @@ IDENTICAL, every module and program.
 
 Verified: `tools/samebytes.sh` against `e35baea` reports the tree
 IDENTICAL, every module and program.
+
+### 10.70 write()'s device loop from cc65's own fix
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/write.s` | The device loop is cc65's as fixed for issue #3051 (commit 2fa92f9, pull request #3052): it adds one to both bytes of the count and enters the loop at the count-down, so a zero count writes nothing. It replaces a2lib's own fix (10.28); `write.o` is 7 bytes smaller |
+| `libsrc/dos33/VENDORED.md` | The device loop is no longer a difference from stock |
+
+`tools/samebytes.sh` reports `write.o` and every program that writes to
+the console DIFFERENT, as expected.
 
 ## 11. Sources
 
