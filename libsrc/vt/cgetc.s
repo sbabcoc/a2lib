@@ -22,6 +22,10 @@
         .include        "vt.inc"
         .include        "timer.inc"
 
+; Shared storage
+oldchar         = tmp3          ; byte: the character the cursor covers
+                                ; (cc65's putchardirect saves it there)
+
 ;-----------------------------------------------------------------------------
 ; Wait for a key. If the cursor is on, shows the card's cursor while waiting,
 ; or on the 40-column screen a caret. Ticks the timer.
@@ -32,7 +36,7 @@
 ; Output:       X:A           char      the key, with the high bit set if Open
 ;                                       Apple is down on a IIe or later
 ; Changes:      Y; RNDL and RNDH; KBDSTRB, cleared; what a2_tick changes. On
-;               the 40-column screen: tmp3 (putchardirect).
+;               the 40-column screen: oldchar (putchardirect).
 
 _cgetc:
         bit     vt_active
@@ -51,7 +55,7 @@ _cgetc:
 
         lda     #$7F | $80      ; Checkerboard, screen code
 put_caret:
-        jsr     putchardirect   ; Saves old character in tmp3
+        jsr     putchardirect   ; Saves old character in oldchar
 
         ; Wait for keyboard strobe.
 :       inc     RNDL            ; Increment random counter low
@@ -67,7 +71,7 @@ put_caret:
 
         ; Restore old character.
         pha
-        lda     tmp3
+        lda     oldchar
         jsr     putchardirect
         pla
 

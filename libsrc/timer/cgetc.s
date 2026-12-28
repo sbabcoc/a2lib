@@ -22,6 +22,10 @@
         .include        "apple2.inc"
         .include        "timer.inc"
 
+; Shared storage
+oldchar         = tmp3          ; byte: the character the cursor covers
+                                ; (cc65's putchardirect saves it there)
+
 ;-----------------------------------------------------------------------------
 ; Wait for a key. Shows a caret while waiting if the cursor is on, and ticks
 ; the timer.
@@ -31,8 +35,8 @@
 ; Input:        cursor        byte      nonzero: show the caret
 ; Output:       X:A           char      the key, with the high bit set if Open
 ;                                       Apple is down on a IIe or later
-; Changes:      Y; tmp3 (putchardirect); RNDL and RNDH; KBDSTRB, cleared; what
-;               a2_tick changes.
+; Changes:      Y; oldchar (putchardirect); RNDL and RNDH; KBDSTRB,
+;               cleared; what a2_tick changes.
 
 _cgetc:
         ; Cursor on ?
@@ -48,7 +52,7 @@ _cgetc:
 
         lda     #$7F | $80      ; Checkerboard, screen code
 put_caret:
-        jsr     putchardirect   ; Saves old character in tmp3
+        jsr     putchardirect   ; Saves old character in oldchar
 
         ; Wait for keyboard strobe.
 :       inc     RNDL            ; Increment random counter low
@@ -64,7 +68,7 @@ put_caret:
 
         ; Restore old character.
         pha
-        lda     tmp3
+        lda     oldchar
         jsr     putchardirect
         pla
 

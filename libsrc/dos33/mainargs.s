@@ -55,6 +55,9 @@ REM       = $B2                 ; BASIC token-code
 
         .include        "machine.inc"   ; BASIC_BUF, HI_CTRL_D, HI_CR, HI_SPACE
 
+; Shared storage
+term            = tmp1          ; byte: the character that ends the argument
+
 ; Get possible command-line arguments. Goes into the special ONCE segment,
 ; which may be reused after the startup code is run.
 
@@ -72,7 +75,7 @@ REM       = $B2                 ; BASIC token-code
 ;               __argv        char**    argv: argv[0] is "", and argv[argc] is
 ;                                       NULL
 ;               buffer        char[]    the arguments, each ended by $00
-; Changes:      A, X and Y; tmp1. Clears exec()'s marker in BASIC_BUF.
+; Changes:      A, X and Y; term. Clears exec()'s marker in BASIC_BUF.
 
 initmainargs:
 
@@ -129,7 +132,7 @@ next:   lda     buffer,x
         beq     :+              ; Jump if so
         dex                     ; Reset pointer to first argument character
         lda     #' '            ; A space ends the argument
-:       sta     tmp1            ; Set end of argument marker
+:       sta     term            ; Set end of argument marker
 
 ; Now store a pointer to the argument into the next slot.
 
@@ -149,7 +152,7 @@ next:   lda     buffer,x
 :       lda     buffer,x
         beq     done
         inx
-        cmp     tmp1
+        cmp     term
         bne     :-
 
 ; We've found the end of the argument. X points one character behind it, and

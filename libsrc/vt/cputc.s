@@ -28,6 +28,10 @@
         .include        "apple2.inc"
         .include        "vt.inc"
 
+; Shared storage
+oldchar         = tmp3          ; byte: the character the cursor covers, for
+                                ; cc65's cgetc
+
         .segment        "ONCE"
 
 ;-----------------------------------------------------------------------------
@@ -77,8 +81,8 @@ _cputcxy:
 ; Overrides:    cc65's cputc()
 ; Input:        A             char      character
 ; Changes:      A, X, Y and flags; the screen and the cursor. On the 40-column
-;               screen: tmp3, and BASL/BASH at a new line (VTABZ). Not ptr1,
-;               which cputs keeps a pointer in.
+;               screen: oldchar, and BASL/BASH at a new line (VTABZ). Not
+;               ptr1, which cputs keeps a pointer in.
 
 _cputc:
         bit     vt_active
@@ -193,7 +197,7 @@ putchar:
 ;
 ; Overrides:    cc65's putchardirect
 ; Input:        A             byte      the screen code
-; Output:       tmp3          byte      on the 40-column screen: the character
+; Output:       oldchar       byte      on the 40-column screen: the character
 ;                                       it replaced, for cgetc
 ; Changes:      A, X, Y and flags; the screen.
 
@@ -221,7 +225,7 @@ putchardirect:
         bit     HISCR           ; Assume SET80COL
 
 put:    lda     (BASL),Y        ; Get current character
-        sta     tmp3            ; Save old character for _cgetc
+        sta     oldchar         ; Save old character for _cgetc
         txa
         sta     (BASL),Y
 

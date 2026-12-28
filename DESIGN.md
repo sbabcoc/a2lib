@@ -153,7 +153,8 @@ follows them, so the code stays as readable as they left it.
 - **Vendored modules** (`libsrc/dos33/VENDORED.md`) keep the stock code
   they still use untouched, so they stay easy to compare with cc65's;
   their ProDOS paths are removed. Stock comments that are wrong or unclear
-  may be corrected. a2lib's additions inside them follow these
+  may be corrected, and stock code may use a2lib's aliases for the shared
+  zero-page storage. a2lib's additions inside them follow these
   conventions, and `VENDORED.md` lists each module's changes. The same
   goes for backend modules based on stock ones (`cgetc.s`, `rdkey.s`,
   `cout.s` and the like).
@@ -3749,6 +3750,18 @@ run built (`nettest` isn't), 17 on ReplicApple2Plus 1.10.0's runner and
 `crt0.s`'s literal addresses are stock code (VENDORED.md), so they stay.
 
 Verified: `tools/samebytes.sh` against `84f5276` reports the tree
+IDENTICAL, every module and program.
+
+### 10.72 Aliases for the shared storage in stock code
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/write.s` | `buf` (ptr1) and `count` (ptr2), rwcommon.s's names for what rwprolog leaves there |
+| `libsrc/dos33/mainargs.s` | `term` (tmp1): the character that ends the argument |
+| `libsrc/vt/cgetc.s`, `cputc.s`, `libsrc/timer/cgetc.s` | `oldchar` (tmp3): the character the cursor covers, which cc65's putchardirect saves and cgetc puts back |
+| This document | The vendored-modules rule (section 1, Code conventions) lets stock code use a2lib's aliases |
+
+Verified: `tools/samebytes.sh` against `3d64bc1` reports the tree
 IDENTICAL, every module and program.
 
 ## 11. Sources

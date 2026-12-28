@@ -21,6 +21,10 @@
                                         ; the codes stock read() passes
         .include        "filedes.inc"
 
+; Shared storage
+buf             = ptr1          ; byte*: the bytes, from rwprolog
+count           = ptr2          ; unsigned: the byte count, from rwprolog
+
 ;-----------------------------------------------------------------------------
 ; Write to a file or the console. The console gets each byte through COUT,
 ; '\n' as CR, uppercase on a II+ (uppercasemask).
@@ -37,10 +41,10 @@
 ;               errno         int       if -1: EBADF, EINVAL (fd not open for
 ;                                       writing), or as rwfile sets it
 ;               __oserror     byte      0, or as rwfile sets it
-; Changes:      Y; ptr1 and ptr2; for a file, as rwfile. Pops fd and buf.
+; Changes:      Y; buf and count; for a file, as rwfile. Pops fd and buf.
 
 _write:
-        ; Get parameters: buf in ptr1, count in ptr2
+        ; Get parameters: buf and count
         jsr     rwprolog
         bcs     errno
         tax                     ; Save REF_NUM
@@ -60,19 +64,19 @@ _write:
         jmp     rwcommon
 
         ; Save count for epilog
-device: ldx     ptr2
-        lda     ptr2+1
+device: ldx     count
+        lda     count+1
         stx     rw_count
         sta     rw_count+1
 
         ; Fix count to ease counting down
-        inc     ptr2+1
+        inc     count+1
         inx
 
         ldy     #$00
         beq     check_loop      ; check if we have anything to write
 next:   ; Get char from buf
-        lda     (ptr1),y
+        lda     (buf),y
 
         ; Replace '\n' with '\r'
         cmp     #$0A
@@ -91,13 +95,13 @@ output: jsr     COUT            ; Preserves X and Y
         ; Increment pointer
         iny
         bne     check_loop
-        inc     ptr1+1
+        inc     buf+1
 
         ; Decrement count
 check_loop:
         dex
         bne     next
-        dec     ptr2+1
+        dec     count+1
         bne     next
 
         ; Return success
