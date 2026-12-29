@@ -30,6 +30,10 @@ TF_ACTIVE       = $40           ; Counting down
 TF_PERIODIC     = $20           ; Restarts when it expires
 TF_DUE          = $01           ; Expired, callback not yet run
 
+; tmr_per, a2_timer_arm's last argument: nonzero for a periodic timer
+TMR_PERIODIC    = 1
+TMR_ONESHOT     = 0
+
 ; The tick
         .global         a2_tickhook      ; JSR here from a wait loop
         .global         a2_tickon        ; Bit 7: the timer is in use

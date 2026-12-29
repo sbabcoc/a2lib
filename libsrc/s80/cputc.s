@@ -52,10 +52,10 @@ _cputcxy:
 _cputc:
         bit     vt_active
         bmi     vtcputc
-        cmp     #$0D            ; Carriage return
+        cmp     #CR          ; Carriage return
         bne     :+
         jmp     s80_cr
-:       cmp     #$0A            ; Line feed
+:       cmp     #LF          ; Line feed
         beq     newline
         eor     #HI_BIT         ; Screen code
         cmp     #'`' | HI_BIT   ; Lowercase: uppercase on a II+
@@ -124,9 +124,9 @@ putchardirect:
 ; Changes:      A and flags; the screen and the cursor.
 
 vtcputc:
-        cmp     #$0D            ; CR only
+        cmp     #CR          ; CR only
         beq     vtw
-        cmp     #$0A            ; Line feed, same column
+        cmp     #LF          ; Line feed, same column
         beq     vtnewline
         and     #<~HI_BIT
         cmp     #' '

@@ -87,9 +87,9 @@ _cputcxy:
 _cputc:
         bit     vt_active
         jmi     vtcputc
-        cmp     #$0D            ; Test for \r = carriage return
+        cmp     #CR          ; Test for \r = carriage return
         beq     left
-        cmp     #$0A            ; Test for \n = line feed
+        cmp     #LF          ; Test for \n = line feed
         beq     newline
         eor     #HI_BIT         ; Invert high bit
         .ifndef __APPLE2ENH__
@@ -244,9 +244,9 @@ put:    lda     (BASL),Y        ; Get current character
 ; Changes:      A and flags; the screen and the cursor.
 
 vtcputc:
-        cmp     #$0D            ; CR only
+        cmp     #CR          ; CR only
         beq     vtw
-        cmp     #$0A            ; Line feed, same column
+        cmp     #LF          ; Line feed, same column
         beq     vtnewline
         and     #<~HI_BIT
         cmp     #' '

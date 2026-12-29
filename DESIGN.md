@@ -3781,6 +3781,19 @@ IDENTICAL, every module and program.
 Verified: `tools/samebytes.sh` against `fff7515` reports the tree
 IDENTICAL, every module and program.
 
+### 10.74 Line ends, the VideoTerm's signature and the timer's kinds by name
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/machine.inc` | `LF` ($0A) and `CR` ($0D): the line ends C writes as `'\n'` and `'\r'` |
+| `libsrc/vt/cputc.s`, `libsrc/s80/cputc.s` | `cmp #CR` and `cmp #LF` in place of `$0D` and `$0A` |
+| `libsrc/vt/vt.inc`, `vt.s` | `VT_SIG0`-`VT_SIG3`: the bytes `VT_ID0`-`VT_ID3` hold on a VideoTerm, which `vtinit` compares with in place of $38, $18, $01 and $82 |
+| `libsrc/timer/timer.inc` | `TMR_PERIODIC` (1) and `TMR_ONESHOT` (0): `tmr_per`'s values |
+| `libsrc/s70/s70.s`, `libsrc/s80/s80.s` | Those in place of `#$01` and `#$00`. In `s70.s`, `cslot` starts as `TIMER_NONE` and its comments say `TIMER_NONE` for $FF; the gauge's thumb is `HGR_DOTS`, and the cell test `cpy #HI_BIT` |
+
+Verified: `tools/samebytes.sh` against `6cfe0b1` reports the tree
+IDENTICAL, every module and program.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

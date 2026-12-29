@@ -507,7 +507,7 @@ gauge_show:
         sta     tmr_fn
         lda     #>gauge_hide
         sta     tmr_fn+1
-        lda     #$00            ; One-shot
+        lda     #TMR_ONESHOT
         sta     tmr_per
         jsr     a2_timer_arm
         cmp     #TIMER_NONE

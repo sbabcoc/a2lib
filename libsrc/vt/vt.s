@@ -46,16 +46,16 @@ vtinit:
         ; The VideoTerm's Pascal 1.1 signature in slot 3
         bit     CLRROM
         lda     VT_ID0
-        cmp     #$38
+        cmp     #VT_SIG0
         jne     none
         lda     VT_ID1
-        cmp     #$18
+        cmp     #VT_SIG1
         jne     none
         lda     VT_ID2
-        cmp     #$01
+        cmp     #VT_SIG2
         jne     none
         lda     VT_ID3
-        cmp     #$82
+        cmp     #VT_SIG3
         jne     none
 
         ; Was output already going to the card (PR#3 before the program)?

@@ -78,7 +78,7 @@ FONT_LEN        = GLYPHS * GLYPH_LEN
 ; default font, allow lowercase, clear hi-res page 1, and show it full-screen.
 ;
 ; Output:       font          byte[768] the default font (s70_deffont)
-;               uppercasemask byte      $FF
+;               uppercasemask byte      UCMASK_KEEP
 ; Changes:      A, X, Y and flags; hi-res page 1; sext and baron; the display
 ;               switches.
 
@@ -130,7 +130,7 @@ disp_cell:
         sty     crow
         tay
         lda     #$00
-        cpy     #$80
+        cpy     #HI_BIT         ; Below: inverse or flashing
         bcs     :+
         lda     #$0F            ; Inverse: complement the cell
 :       sta     inv1+1
@@ -455,7 +455,7 @@ gbyte:  cpy     tstart
         bcc     @track
         cpy     tend
         bcs     @track
-        lda     #$7F            ; Thumb
+        lda     #HGR_DOTS       ; Thumb: every dot
         bne     @store          ; Branch always
 @track: tya                     ; Track: alternate pixels
         and     #$01
@@ -507,7 +507,7 @@ barxor: ldy     #39
 ; Output:       C             flag      clear: shown; set: its column isn't
 ;                                       visible
 ;               cshown        byte      $80 if shown
-;               cslot         byte      the blink timer's slot, or $FF
+;               cslot         byte      the blink timer's slot, or TIMER_NONE
 ; Changes:      A, X, Y and flags; ccol and ccrow; the cell; what s80_show and
 ;               disp_cell change.
 
@@ -526,9 +526,9 @@ s70_curshow:
         sta     tmr_fn
         lda     #>blink
         sta     tmr_fn+1
-        lda     #$01            ; Periodic
+        lda     #TMR_PERIODIC
         sta     tmr_per
-        jsr     a2_timer_arm    ; $FF if no slot: a steady cursor
+        jsr     a2_timer_arm    ; TIMER_NONE if no slot: a steady cursor
         sta     cslot
         lda     #CUR_SHOWN
         sta     cshown
@@ -540,7 +540,7 @@ s70_curshow:
 ; Remove the cursor, if shown, and stop its blink timer.
 ;
 ; Input:        cshown        byte      bit 7: the cursor is shown
-;               cslot         byte      its timer's slot, or $FF
+;               cslot         byte      its timer's slot, or TIMER_NONE
 ; Output:       cshown        byte      0
 ; Changes:      A, X, Y and flags; the cell; what disp_cell changes.
 
@@ -548,7 +548,7 @@ s70_curhide:
         bit     cshown
         bpl     :+
         lda     cslot
-        jsr     _a2_timer_stop  ; Ignores $FF
+        jsr     _a2_timer_stop  ; Ignores TIMER_NONE
         lda     #$00
         sta     cshown
         jsr     curdraw
@@ -707,7 +707,7 @@ track:  .byte   $55, $2A        ; Even pixels lit, in even and odd bytes
 
 baron:          .byte   $00     ; Bit 7: the gauge's bar is on the screen
 cshown:         .byte   $00     ; $80 cursor inverted, $C0 normal phase
-cslot:          .byte   $FF     ; The blink timer's slot; $FF: none
+cslot:          .byte   TIMER_NONE      ; The blink timer's slot
 
         .bss
 

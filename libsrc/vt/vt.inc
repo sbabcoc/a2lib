@@ -12,10 +12,14 @@ VT_ROM          := SLOT_ROM + VT_SLOT * SLOT_ROM_LEN    ; $C300
 VT_IO           := SLOT_IO + VT_SLOT * SLOT_IO_LEN      ; $C0B0
 
 ; The card's firmware page: Pascal 1.1 signature and entry points
-VT_ID0          := VT_ROM + $05 ; $38
-VT_ID1          := VT_ROM + $07 ; $18
-VT_ID2          := VT_ROM + $0B ; $01 (Pascal 1.1 firmware)
-VT_ID3          := VT_ROM + $0C ; $82 (80-column card, VideoTerm)
+VT_ID0          := VT_ROM + $05 ; Holds VT_SIG0
+VT_ID1          := VT_ROM + $07 ; Holds VT_SIG1
+VT_ID2          := VT_ROM + $0B ; Holds VT_SIG2
+VT_ID3          := VT_ROM + $0C ; Holds VT_SIG3
+VT_SIG0         = $38           ; Pascal 1.1 firmware signature
+VT_SIG1         = $18
+VT_SIG2         = $01           ; Pascal 1.1 firmware
+VT_SIG3         = $82           ; An 80-column card: the VideoTerm
 VT_INIT         := VT_ROM + $11 ; Pascal INIT: JMP $C800
 VT_WRITE        := VT_ROM + $1C ; Pascal WRITE: JSR $C9A7, character in A
 
