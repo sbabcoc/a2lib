@@ -57,6 +57,6 @@ wait:   inc     RNDL            ; Increment random counter low
 
 hidden: pla
         bit     KBDSTRB         ; Clear keyboard strobe
-        and     #$7F            ; No Open-Apple on a II+
+        and     #<~HI_BIT       ; No Open-Apple on a II+
         ldx     #>$0000
         rts

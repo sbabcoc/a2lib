@@ -102,7 +102,7 @@ fm_name:
         cpx     #NAME_LEN
         bcs     bad             ; Too long
         jsr     upcase
-        ora     #$80
+        ora     #HI_BIT
         sta     fm_namebuf,x
         inx
         iny

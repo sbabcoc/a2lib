@@ -95,7 +95,7 @@ oserr:  jmp     ___mappederrno
         ; ends the name there. The File Manager accepts one.
 verb:   ldx     #NAME_LEN-1
 @comma: lda     fm_namebuf,x
-        cmp     #',' | $80
+        cmp     #',' | HI_BIT
         beq     @syntax
         dex
         bpl     @comma
@@ -136,7 +136,7 @@ stub:   ldx     #code - 1
         lda     type
         cmp     #FMT_BINARY
         bne     :+
-        lda     #'B' | $80
+        lda     #'B' | HI_BIT
         jsr     put
 :       ldy     #run - strings
         jsr     puts
@@ -218,7 +218,7 @@ put:    sta     cmd_t,x
 
 puts:   lda     strings,y
         beq     :+
-        ora     #$80
+        ora     #HI_BIT
         jsr     put
         iny
         bne     puts            ; Branch always

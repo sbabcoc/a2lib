@@ -91,9 +91,9 @@ _cputc:
         beq     left
         cmp     #$0A            ; Test for \n = line feed
         beq     newline
-        eor     #$80            ; Invert high bit
+        eor     #HI_BIT         ; Invert high bit
         .ifndef __APPLE2ENH__
-        cmp     #$E0            ; Test for lowercase
+        cmp     #'`' | HI_BIT   ; Test for lowercase
         bcc     cputdirect
         and     uppercasemask
         .endif
@@ -182,14 +182,14 @@ newline:
 putchar:
         bit     vt_active
         bmi     vtput
-        cmp     #$E0            ; Lowercase?
+        cmp     #'`' | HI_BIT   ; Lowercase? Screen codes $E0-$FF
         and     INVFLG          ; Apply normal, inverse, flash
         bcc     putchardirect   ; Not lowercase, no special handling
         .ifndef __APPLE2ENH__
         bit     machinetype
         bpl     putchardirect   ; Mask normally for ][/+ ; done
         .endif
-        ora     #$40            ; Restore lowercase bit for //e and up
+        ora     #SCR_LOWER      ; Restore lowercase bit for //e and up
 
 ;-----------------------------------------------------------------------------
 ; Store a screen code at the cursor, without advancing. On the card: write it,
@@ -248,10 +248,10 @@ vtcputc:
         beq     vtw
         cmp     #$0A            ; Line feed, same column
         beq     vtnewline
-        and     #$7F
-        cmp     #$20
+        and     #<~HI_BIT
+        cmp     #' '
         bcs     vtw
-        ora     #$40            ; Controls show as their letters
+        ora     #'@'            ; Controls as their letters: Ctrl-A is 'A'
 vtw:    jmp     vt_write
 
 ;-----------------------------------------------------------------------------

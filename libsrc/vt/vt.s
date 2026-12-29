@@ -260,11 +260,11 @@ vt_goto:
 ; Changes:      Flags. X and Y are unchanged.
 
 vt_screen:
-        eor     #$80
-        and     #$7F
-        cmp     #$20
+        eor     #HI_BIT
+        and     #<~HI_BIT
+        cmp     #' '
         bcs     :+
-        ora     #$40
+        ora     #'@'            ; Controls as their letters: Ctrl-A is 'A'
 :       rts
 
         .segment        "LOWCODE"

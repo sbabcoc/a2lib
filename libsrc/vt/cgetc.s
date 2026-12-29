@@ -48,12 +48,12 @@ _cgetc:
 
         ; Show caret.
         .ifndef __APPLE2ENH__
-        lda     #' ' | $40      ; Blank, flashing
+        lda     #' ' | SCR_FLASH ; Blank, flashing
         bit     machinetype
         bpl     put_caret
         .endif
 
-        lda     #$7F | $80      ; Checkerboard, screen code
+        lda     #DEL | HI_BIT   ; A checkerboard, as a normal screen code
 put_caret:
         jsr     putchardirect   ; Saves old character in oldchar
 
@@ -86,7 +86,7 @@ strobe: bit     KBDSTRB         ; Clear keyboard strobe
         bit     BUTN0           ; Check if OpenApple is down
         bmi     done
 
-clear:  and     #$7F            ; If not down, then clear high bit
+clear:  and     #<~HI_BIT       ; If not down, then clear high bit
 done:   ldx     #>$0000
         rts
 

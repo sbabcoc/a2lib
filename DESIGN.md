@@ -70,7 +70,7 @@ follows them, so the code stays as readable as they left it.
   - `libsrc/dos33/machine.inc`: Apple II and DOS addresses (language card
     switches, `MON_COUT`, `DOS_CONNECT`, `BASIC_BUF`, the stack page) and
     high-bit characters (`HI_CR`, `HI_LF`, `HI_BS`, `HI_SPACE`,
-    `HI_CTRL_D`, `HIBIT_OFF`)
+    `HI_CTRL_D`, `HI_BIT`)
   - `libsrc/dos33/fm.inc`: the File Manager, RWTS and catalog layouts;
     file types (`FMT_*`); `__oserror` values (`DOSERR_*`, `LIBERR_*`)
   - `libsrc/s80/s80.inc`: the shared 80 × 24 model (`S80_BUF_XOR`)
@@ -3762,6 +3762,23 @@ IDENTICAL, every module and program.
 | This document | The vendored-modules rule (section 1, Code conventions) lets stock code use a2lib's aliases |
 
 Verified: `tools/samebytes.sh` against `3d64bc1` reports the tree
+IDENTICAL, every module and program.
+
+### 10.73 The high bit by name
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/machine.inc` | `HI_BIT` ($80): set on keys, normal screen characters and DOS's text. It replaces `HIBIT_OFF` ($7F): one name for the bit, cleared as `#<~HI_BIT`. `SCR_FLASH` ($40): screen codes $40-$7F flash. `DEL` ($7F): the IIe draws it as a checkerboard, so cgetc's caret on a IIe is `DEL \| HI_BIT`, the normal screen code for it |
+| `libsrc/s70/s70.s` | `HGR_DOTS` ($7F): a hi-res byte's dots, for its glyph masks. `CUR_SHOWN` ($80) and `CUR_NORMAL` ($40): `cshown`'s bits, the cursor shown and in its normal phase |
+| `libsrc/dos33/machine.inc` | `SCR_LOWER` ($40): the bit IIe lowercase screen codes ($E0-$FF) have, which INVFLG's masks clear |
+| `libsrc/vt/vt.s`, `cputc.s`; `libsrc/s80/cputc.s`; `libsrc/s70/s70.s` | Controls shown as their letters with `'@'` (Ctrl-A + `'@'` is `'A'`) in place of `$40`, after a `cmp #' '` in place of `#$20`; the first lowercase screen code as ``'`' \| HI_BIT`` in place of `$E0` |
+| `libsrc/dos33/exec.s`, `fmname.s`, `readdir.s`, `rwfile.s`, `stat.s`; `libsrc/vt/cgetc.s`, `cpeekc.s`, `cputc.s`, `vt.s`; `libsrc/timer/cgetc.s`; `libsrc/s70/cgetc.s`, `s70.s`; `libsrc/s80/cpeekc.s`, `cputc.s`; `test/cswcout.s`, `errstub.s` | The names in place of `$80`, `$7F` and `$40` |
+
+`write.s`'s `ora #$80` is stock code (VENDORED.md), so it stays, as do
+`test/sim/reflowshim.s`'s, which assembles for sim6502 without
+`machine.inc`.
+
+Verified: `tools/samebytes.sh` against `fff7515` reports the tree
 IDENTICAL, every module and program.
 
 ## 11. Sources

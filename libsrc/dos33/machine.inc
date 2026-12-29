@@ -64,11 +64,15 @@ STACK_EMPTY     = $FF           ; S for an empty stack: next push to $01FF
 BASIC_BUF       := $0200        ; GETLN's buffer: where DOS collects a command
 
 ; Characters as the monitor and DOS use them: high bit set
+HI_BIT          = $80           ; Set on keys, normal screen characters and
+                                ; DOS's text; and #<~HI_BIT gives plain ASCII
 HI_CTRL_D       = $84           ; Starts a DOS command in output
 HI_BS           = $88           ; Backspace
 HI_LF           = $8A           ; Line feed
 HI_CR           = $8D           ; Carriage return
 HI_SPACE        = $A0           ; Space; DOS pads names with it
-HIBIT_OFF       = $7F           ; AND mask: high-bit character to plain ASCII
+SCR_FLASH       = $40           ; Screen codes $40-$7F flash
+SCR_LOWER       = $40           ; IIe lowercase screen codes ($E0-$FF) have it
+DEL             = $7F           ; DEL: a checkerboard in the IIe's character set
 
 .endif

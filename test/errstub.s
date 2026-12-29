@@ -46,14 +46,14 @@ source:
         bpl     @send
         lda     #CURLIN_DIRECT  ; As if typed at the ] prompt (5.10, 9)
         sta     CURLIN+1
-        lda     #']' | $80
+        lda     #']' | HI_BIT
         sta     PROMPT
         lda     #$00
         sta     ERRFLG
 @send:  ldx     #$00
 @next:  lda     cmd_t,x
         beq     @done
-        ora     #$80
+        ora     #HI_BIT
         jsr     MON_COUT        ; DOS preserves X (it restores registers)
         inx
         bne     @next

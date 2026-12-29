@@ -70,6 +70,6 @@ vt:     ldy     VT_CHORZ
         lda     VT_WINDOW,x
         bcc     got             ; Branch always
 :       lda     VT_WINDOW+$100,x
-got:    and     #$7F
+got:    and     #<~HI_BIT
         ldx     #>$0000
         rts

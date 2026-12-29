@@ -53,7 +53,7 @@ peek:   lda     (BASL),Y        ; Get character
         bit     LOWSCR
         plp
 
-:       eor     #$80            ; Invert high bit
+:       eor     #HI_BIT         ; Invert high bit
         ldx     #>$0000
         rts
 
@@ -95,6 +95,6 @@ vt:     ldy     VT_CHORZ
         lda     VT_WINDOW,x
         bcc     got             ; Branch always
 :       lda     VT_WINDOW+$100,x
-got:    and     #$7F            ; Bit 7 is the character set
+got:    and     #<~HI_BIT       ; Bit 7 is the character set
         ldx     #>$0000
         rts

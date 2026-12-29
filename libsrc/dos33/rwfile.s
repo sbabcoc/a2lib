@@ -269,7 +269,7 @@ trd:    jsr     fm_readbyte
         jcs     trdend
         tax                     ; $00 on disk: end of file
         jeq     teof
-        and     #HIBIT_OFF
+        and     #<~HI_BIT
         jsr     swapnl
         jsr     putbyte
         php
@@ -326,7 +326,7 @@ scan:   lda     (scan_ptr),y
 twr:    ldy     #$00
         lda     (buffer),y
         jsr     swapnl
-        ora     #$80
+        ora     #HI_BIT
         jsr     fm_writebyte
         jcs     fmerr
         jsr     fm_incpos

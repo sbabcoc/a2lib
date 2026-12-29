@@ -57,8 +57,8 @@ _cputc:
         jmp     s80_cr
 :       cmp     #$0A            ; Line feed
         beq     newline
-        eor     #$80            ; Screen code
-        cmp     #$E0            ; Lowercase: uppercase on a II+
+        eor     #HI_BIT         ; Screen code
+        cmp     #'`' | HI_BIT   ; Lowercase: uppercase on a II+
         bcc     cputdirect
         and     uppercasemask
 
@@ -128,10 +128,10 @@ vtcputc:
         beq     vtw
         cmp     #$0A            ; Line feed, same column
         beq     vtnewline
-        and     #$7F
-        cmp     #$20
+        and     #<~HI_BIT
+        cmp     #' '
         bcs     vtw
-        ora     #$40            ; Controls show as their letters
+        ora     #'@'            ; Controls as their letters: Ctrl-A is 'A'
 vtw:    jmp     vt_write
 
 ;-----------------------------------------------------------------------------

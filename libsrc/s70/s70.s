@@ -53,6 +53,12 @@ dest            = ptr2          ; byte*: s70_font's place in font
         .assert __LOW_LAST__ <= $2000, lderror, "Soft-70: LOWBSS overlaps the hi-res page"
 
 HGR             = $2000         ; Hi-res page 1
+HGR_DOTS        = $7F           ; A hi-res byte's dots; bit 7 shifts its color
+
+; cshown: CUR_SHOWN while the cursor is shown, with CUR_NORMAL in its
+; normal (not inverted) phase
+CUR_SHOWN       = $80
+CUR_NORMAL      = $40
 SCANLINE        = $0400         ; From one scanline of a text row to the next
 ROW23           = HGR + $03D0   ; Row 23, scanline 0
 BARLINE         = ROW23 + 7 * SCANLINE ; Row 23, scanline 7
@@ -130,12 +136,12 @@ disp_cell:
 :       sta     inv1+1
         sta     inv2+1
 
-        ; Glyph: (code & $7F) - $20, controls ($00-$1F) as their letters
+        ; Glyph: (code & ~HI_BIT) - $20, controls ($00-$1F) as their letters
         tya
-        and     #$7F
-        cmp     #$20
+        and     #<~HI_BIT
+        cmp     #' '
         bcs     :+
-        adc     #$40
+        adc     #'@'            ; C clear: Ctrl-A is 'A'
 :       sec
         sbc     #$20
         tay
@@ -171,7 +177,7 @@ disp_cell:
         tax
         stx     csh
         lda     m1tab,x
-        eor     #$7F
+        eor     #HGR_DOTS
         sta     k1+1
         sta     k2a+1
         lda     lotabl,x
@@ -223,7 +229,7 @@ end1:   cpx     #$00
 
         ; Two bytes per scanline
 two:    lda     m2tab,x
-        eor     #$7F
+        eor     #HGR_DOTS
         sta     k2b+1
         lda     hitabl-4,x
         sta     lh2+1
@@ -524,7 +530,7 @@ s70_curshow:
         sta     tmr_per
         jsr     a2_timer_arm    ; $FF if no slot: a steady cursor
         sta     cslot
-        lda     #$80
+        lda     #CUR_SHOWN
         sta     cshown
         jsr     curdraw
         clc
@@ -556,7 +562,7 @@ s70_curhide:
 ; Changes:      As curdraw; cshown.
 
 blink:  lda     cshown
-        eor     #$40
+        eor     #CUR_NORMAL
         sta     cshown
         ; Fall through
 
@@ -579,9 +585,9 @@ curdraw:
         lda     (BAS2L),y
         eor     #S80_BUF_XOR    ; Screen code
         ldx     cshown
-        cpx     #$80
+        cpx     #CUR_SHOWN      ; Shown, not in the normal phase
         bne     :+
-        eor     #$80            ; Inverted
+        eor     #HI_BIT         ; Inverted
 :       ldx     ccol
         ldy     ccrow
         jmp     disp_cell

@@ -214,7 +214,7 @@ cmpname:
 blank:  lda     #' '            ; Past the end of d_name: blanks
 :       sta     name_char
         lda     fm_namebuf,x
-        and     #HIBIT_OFF
+        and     #<~HI_BIT
         cmp     name_char
         jne     find
         inx

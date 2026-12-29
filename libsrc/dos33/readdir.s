@@ -117,7 +117,7 @@ entry:  tax
         sta     name_base+1
         ldy     #CATENTRY::NAME
 :       lda     (catentry),y
-        and     #HIBIT_OFF
+        and     #<~HI_BIT
         sta     (name_base),y
         iny
         cpy     #CATENTRY::NAME + NAME_LEN

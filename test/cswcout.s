@@ -15,7 +15,7 @@
         .segment        "LOWCODE"
 
 _mon_cout:
-        ora     #$80
+        ora     #HI_BIT
         bit     LC_ROM_RO
         jsr     MON_COUT
         bit     LC_BANK2_RO     ; cc65's state
