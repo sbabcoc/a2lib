@@ -3794,6 +3794,16 @@ IDENTICAL, every module and program.
 Verified: `tools/samebytes.sh` against `6cfe0b1` reports the tree
 IDENTICAL, every module and program.
 
+### 10.75 The clock's constants by name
+
+| File | Change |
+|---|---|
+| `libsrc/timer/timer.inc`, `timer.s` | `MS_PER_SEC` (1000), the limit `t_rem` counts to, in place of 1000 |
+| `libsrc/timer/gettime.s` | `NSEC_PER_MS` (1000000), the multiplier for `tv_nsec`, and `REM_BITS` (10), the bits of `t_rem` the multiply shifts through, asserted to hold `MS_PER_SEC`. The byte counts of `tv_sec` and `tv_nsec` (4) as `.sizeof(timespec::...)` from cc65's `time.inc`, for the loops and the work areas |
+
+Verified: `tools/samebytes.sh` against `eda3733` reports the tree
+IDENTICAL, every module and program.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

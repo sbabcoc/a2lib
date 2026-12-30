@@ -34,6 +34,8 @@ TF_DUE          = $01           ; Expired, callback not yet run
 TMR_PERIODIC    = 1
 TMR_ONESHOT     = 0
 
+MS_PER_SEC      = 1000          ; t_rem counts milliseconds up to it
+
 ; The tick
         .global         a2_tickhook      ; JSR here from a wait loop
         .global         a2_tickon        ; Bit 7: the timer is in use

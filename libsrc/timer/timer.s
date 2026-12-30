@@ -184,12 +184,12 @@ a2_tick:
         bcc     :+
         inc     t_rem+1
 :       lda     t_rem+1
-        cmp     #>1000
+        cmp     #>MS_PER_SEC
         bcc     slots
         lda     t_rem
-        cmp     #<1000
+        cmp     #<MS_PER_SEC
         bcc     slots
-        sbc     #<1000          ; At most 1003, so the high byte becomes 0
+        sbc     #<MS_PER_SEC    ; At most 1003: the high byte becomes 0
         sta     t_rem
         lda     #$00
         sta     t_rem+1
