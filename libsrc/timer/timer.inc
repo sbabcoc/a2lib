@@ -52,6 +52,7 @@ MS_PER_SEC      = 1000          ; t_rem counts milliseconds up to it
 
 ; The tick
         .global         a2_tickhook      ; JSR here from a wait loop
+        .global         a2_tickhook_target ; Its JMP's target
         .global         a2_tickon        ; Bit 7: the timer is in use
         .global         a2_tick          ; One tick
 

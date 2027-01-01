@@ -3900,6 +3900,17 @@ The code and every program are still byte-identical; `timer.o` now imports
 
 `tools/samebytes.sh` reports the library and tests IDENTICAL.
 
+### 10.83 The self-modified JMPs' targets by name
+
+| File | Change |
+|---|---|
+| `libsrc/timer/tick.s`, `timer.inc` | `a2_tickhook_target` (`a2_tickhook + 1`), the operand of the hook's JMP, exported for the constructor |
+| `libsrc/timer/timer.s` | `timerinit` stores `a2_tick` in `a2_tickhook_target` in place of `a2_tickhook+1` and `+2`. `dvec` is `callback_jmp`, and dispatch stores each callback in `callback_target` (`callback_jmp + 1`) in place of `dvec+1` and `+2`, as `reflow/cout.s` already does with `a2_coutvec` |
+
+`tools/samebytes.sh` reports DIFFERENT only for the symbol lists of
+`tick.o` (the new export) and `timer.o` (its import); the code and every
+program are byte-identical.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

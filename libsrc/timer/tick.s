@@ -24,6 +24,7 @@
 
 a2_tickhook:
         jmp     tickrts         ; Target set by the timer's constructor
+a2_tickhook_target = a2_tickhook + 1 ; The JMP's target
 a2_tickon:
         .byte   $00             ; Bit 7: the timer is in use
 

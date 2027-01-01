@@ -43,20 +43,20 @@
 ;
 ; Input:        KSWL          word      the input hook
 ;               DOS_KSW       word      DOS's saved true input hook
-; Output:       a2_tickhook   JMP       to a2_tick
+; Output:       a2_tickhook_target
+;                             word      a2_tick
 ;               a2_tickon     byte      FLAG_ON
 ;               savek         word      KSW, as at entry
 ;               savedos       word      DOS_KSW, as at entry
 ;               viados        byte      FLAG_ON if keyin became DOS's true
-;                                       input
-;                                       routine
+;                                       input routine
 ; Changes:      A; KSWL or DOS_KSW.
 
 timerinit:
         lda     #<a2_tick
-        sta     a2_tickhook+1
+        sta     a2_tickhook_target
         lda     #>a2_tick
-        sta     a2_tickhook+2
+        sta     a2_tickhook_target+1
         lda     #FLAG_ON
         sta     a2_tickon
 
@@ -264,10 +264,11 @@ done:   rts
 ;                             byte[4]   each entry's callback, low and high
 ;                                       bytes
 ; Output:       timers_due    byte      0
-; Changes:      A, X and Y; entry_flags, dvec and dispatch_entry; what the
-;               callbacks change. CH, CV, BASL, BASH and INVFLG, and the C
-;               zero page from sreg to tmp4, are saved before callbacks and
-;               restored after. in_callback is FLAG_ON while they run.
+; Changes:      A, X and Y; entry_flags, callback_target and dispatch_entry;
+;               what the callbacks change. CH, CV, BASL, BASH and INVFLG,
+;               and the C zero page from sreg to tmp4, are saved before
+;               callbacks and restored after. in_callback is FLAG_ON while
+;               they run.
 
 dispatch:
         lda     #FLAG_ON
@@ -305,11 +306,11 @@ dispatch_loop:
         and     #<~TF_DUE
 @flag:  sta     entry_flags,x
         lda     entry_callback_lo,x
-        sta     dvec+1
+        sta     callback_target
         lda     entry_callback_hi,x
-        sta     dvec+2
+        sta     callback_target+1
         stx     dispatch_entry
-        jsr     dvec
+        jsr     callback_jmp
         ldx     dispatch_entry
 dispatch_next:
         inx
@@ -598,8 +599,10 @@ tmr_ticks:      .word   0       ; a2_timer_arm's arguments: ticks,
 tmr_fn:         .word   0       ; the callback,
 tmr_per:        .byte   0       ; and nonzero for periodic
 
-dvec:           jmp     $0000   ; Callback, stored by dispatch (an indirect
-                                ; JMP could hit the NMOS JMP ($xxFF) bug)
+callback_jmp:   jmp     $0000   ; To the callback, stored by dispatch (an
+                                ; indirect JMP could hit the NMOS JMP
+                                ; ($xxFF) bug)
+callback_target = callback_jmp + 1 ; The JMP's target
 dispatch_entry: .byte   0       ; Entry whose callback dispatch is running
 saved_c_zp:     .res    CALLBACK_ZP_LEN, 0 ; The C zero page, during callbacks
 savech:         .byte   0
