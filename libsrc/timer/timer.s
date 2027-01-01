@@ -79,10 +79,10 @@ timerinit:
         ; directly. DOS restores the registers before calling the true
         ; routine, so it still gets A and Y as RDKEY passes them.
         lda     KSWL
-        cmp     DOS_KINT
+        cmp     DOS_INPUT_INTERCEPT
         bne     direct
         lda     KSWL+1
-        cmp     DOS_KINT+1
+        cmp     DOS_INPUT_INTERCEPT+1
         bne     direct
         lda     #<keyin
         sta     DOS_KSW

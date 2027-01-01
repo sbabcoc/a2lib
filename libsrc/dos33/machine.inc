@@ -44,12 +44,17 @@ MON_RDKEY       := $FD0C        ; RDKEY: through KSW, so through DOS's intercept
 DOS_CONNECT     := $03EA        ; Reconnect DOS's I/O intercepts (page 3 vector)
 
 ; The I/O hooks, and 48K DOS 3.3's copies of the true ones it calls
-CSWL            := $36          ; Output hook
-KSWL            := $38          ; Input hook
+CSWL            := $36          ; CSW, the Monitor's character output
+                                ; switch: COUT jumps through it
+KSWL            := $38          ; KSW, the keyboard input switch: RDKEY
+                                ; jumps through it
 DOS_CSW         := $AA53        ; 48K DOS 3.3: saved true output hook
 DOS_KSW         := $AA55        ; 48K DOS 3.3: saved true input hook
-DOS_VINT        := $9D04        ; 48K DOS 3.3: address of its video intercept
-DOS_KINT        := $9D02        ; 48K DOS 3.3: address of its keyboard intercept
+DOS_OUTPUT_INTERCEPT := $9D04   ; 48K DOS 3.3: address of its output
+                                ; intercept, which CSW holds while DOS is
+                                ; connected
+DOS_INPUT_INTERCEPT  := $9D02   ; 48K DOS 3.3: address of its input
+                                ; intercept, which KSW holds likewise
 
 ; Applesoft's pointers for BLTU2, the block move crt0 copies the LC
 ; segment with

@@ -3742,7 +3742,7 @@ run built (`nettest` isn't), 17 on ReplicApple2Plus 1.10.0's runner and
 
 | File | Change |
 |---|---|
-| `libsrc/dos33/machine.inc` | `SCRNHOLE0`-`SCRNHOLE7` ($0478-$07F8): slot n's eight screen holes are at `SCRNHOLEi + n`. The I/O hooks and DOS's copies of the true ones (`CSWL`, `KSWL`, `DOS_CSW`, `DOS_KSW`, `DOS_VINT`, `DOS_KINT`), moved from `vt.inc` and `timer.inc` so every module and test has one definition |
+| `libsrc/dos33/machine.inc` | `SCRNHOLE0`-`SCRNHOLE7` ($0478-$07F8): slot n's eight screen holes are at `SCRNHOLEi + n`. The I/O hooks and DOS's copies of the true ones (`CSWL`, `KSWL`, `DOS_CSW`, `DOS_KSW`, `DOS_VINT`, `DOS_KINT`; since spelled out as `DOS_OUTPUT_INTERCEPT` and `DOS_INPUT_INTERCEPT`, 10.82), moved from `vt.inc` and `timer.inc` so every module and test has one definition |
 | `libsrc/vt/vt.inc` | The firmware's variables as `SCRNHOLEi + VT_SLOT` in place of $047B and the rest |
 | `libsrc/timer/timer.inc` | Includes `machine.inc`, for the input hooks |
 | `libsrc/dos33/stat.s` | Comments say why `ldx #$00` comes before `_close` and `_lseek`: fd and `SEEK_END` widened to an int |
@@ -3890,6 +3890,15 @@ derivation's assumptions, each without assuming a variable's size: `c_sp`
 is the 2 bytes before `sreg`, and the range ends where `regbank` begins.
 The code and every program are still byte-identical; `timer.o` now imports
 `c_sp` and `regbank` for the assertions in place of `tmp4`.
+
+### 10.82 The I/O hooks' names explained
+
+| File | Change |
+|---|---|
+| `libsrc/dos33/machine.inc` | `CSWL` and `KSWL` keep the Monitor's names, which readers of its listing and of *Beneath Apple DOS* know; their comments now expand them (character output switch, keyboard input switch) and say which routine jumps through each. `DOS_VINT` and `DOS_KINT`, a2lib's own abbreviations, are `DOS_OUTPUT_INTERCEPT` and `DOS_INPUT_INTERCEPT` |
+| `libsrc/vt/vt.s`, `libsrc/timer/timer.s` | The new names |
+
+`tools/samebytes.sh` reports the library and tests IDENTICAL.
 
 ## 11. Sources
 

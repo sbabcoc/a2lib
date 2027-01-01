@@ -142,10 +142,10 @@ a2_hookout:
         sta     hooked
         stx     hooked+1
         ldy     CSWL
-        cpy     DOS_VINT
+        cpy     DOS_OUTPUT_INTERCEPT
         bne     direct
         ldy     CSWL+1
-        cpy     DOS_VINT+1
+        cpy     DOS_OUTPUT_INTERCEPT+1
         bne     direct
         sta     DOS_CSW
         stx     DOS_CSW+1
