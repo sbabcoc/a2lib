@@ -94,4 +94,4 @@ _a2_clock_age:
 
 clk_offset:     .dword  0       ; Clock time - t_sec
 clk_setat:      .dword  0       ; t_sec when the clock was set
-clk_isset:      .byte   0       ; Bit 7: set
+clk_isset:      .byte   0       ; Bit 7: clock_settime has set the clock
