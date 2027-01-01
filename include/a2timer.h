@@ -30,7 +30,11 @@
 #ifndef _A2TIMER_H
 #define _A2TIMER_H
 
-#define A2_TIMER_NONE   0xFF            /* a2_timer_start: none free */
+/* Not a timer handle: a2_timer_start's result when every timer is in use,
+** and a value for a handle variable that holds no timer. a2_timer_stop
+** ignores it. */
+#define A2_NO_TIMER     0xFF
+
 #define A2_CLOCK_UNSET  0xFFFFFFFFUL    /* a2_clock_age: never set */
 
 /* Milliseconds counted since the program started. */
@@ -41,7 +45,7 @@ unsigned long a2_millis (void);
 void a2_idle (void);
 
 /* Call fn after ms milliseconds (rounded to ticks), once or, if periodic
-** is nonzero, every ms milliseconds. Returns a handle, or A2_TIMER_NONE
+** is nonzero, every ms milliseconds. Returns a handle, or A2_NO_TIMER
 ** if 4 timers are already running. A one-shot timer is freed when it
 ** fires. */
 unsigned char __fastcall__ a2_timer_start (unsigned ms, void (*fn) (void),

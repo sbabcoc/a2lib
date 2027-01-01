@@ -382,7 +382,7 @@ _a2_idle:
 ;                                       expires
 ; Output:       X:A           unsigned char
 ;                                       the handle (the entry's number),
-;                                       or A2_TIMER_NONE ($FF) if no entry
+;                                       or A2_NO_TIMER ($FF) if no entry
 ;                                       is free
 ; Changes:      Y; tmr_ticks, tmr_fn, tmr_per; ptr1-ptr3 and sreg (cc65's
 ;               umul8x16r24 and udiv32by16r16). Pops ms and fn.
@@ -433,7 +433,7 @@ _a2_timer_start:
 ;                                       the callback
 ;               tmr_per       byte      nonzero: periodic
 ; Output:       A             byte      the handle (the entry's number), or
-;                                       TIMER_NONE if no entry is free
+;                                       NO_TIMER if no entry is free
 ;               X             byte      0
 ; Changes:      Flags; the entry and active_timers. Leaves the zero page
 ;               alone.
@@ -445,7 +445,7 @@ a2_timer_arm:
         inx
         cpx     #MAX_TIMERS
         bne     :-
-        lda     #TIMER_NONE
+        lda     #NO_TIMER
         ldx     #$00
         rts
 found:  lda     tmr_ticks
@@ -493,7 +493,7 @@ a2_timer_restart:
 
 ;-----------------------------------------------------------------------------
 ; Stop a timer and free its entry. A handle that isn't an entry's number, such
-; as A2_TIMER_NONE, is ignored.
+; as A2_NO_TIMER, is ignored.
 ;
 ; Signature:    void __fastcall__ a2_timer_stop (unsigned char handle)
 ; Prepare:      a2_timer_start()

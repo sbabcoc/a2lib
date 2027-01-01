@@ -510,7 +510,7 @@ barxor: ldy     #39
 ;                                       visible
 ;               cshown        byte      $80 if shown
 ;               blink_timer   byte      the blink timer's handle, or
-;                                       TIMER_NONE
+;                                       NO_TIMER
 ; Changes:      A, X, Y and flags; ccol and ccrow; the cell; what s80_show and
 ;               disp_cell change.
 
@@ -531,7 +531,7 @@ s70_curshow:
         sta     tmr_fn+1
         lda     #TMR_PERIODIC
         sta     tmr_per
-        jsr     a2_timer_arm    ; TIMER_NONE if none free: a steady cursor
+        jsr     a2_timer_arm    ; NO_TIMER if none free: a steady cursor
         sta     blink_timer
         lda     #CUR_SHOWN
         sta     cshown
@@ -543,7 +543,7 @@ s70_curshow:
 ; Remove the cursor, if shown, and stop its blink timer.
 ;
 ; Input:        cshown        byte      bit 7: the cursor is shown
-;               blink_timer   byte      its timer's handle, or TIMER_NONE
+;               blink_timer   byte      its timer's handle, or NO_TIMER
 ; Output:       cshown        byte      0
 ; Changes:      A, X, Y and flags; the cell; what disp_cell changes.
 
@@ -551,7 +551,7 @@ s70_curhide:
         bit     cshown
         bpl     :+
         lda     blink_timer
-        jsr     _a2_timer_stop  ; Ignores TIMER_NONE
+        jsr     _a2_timer_stop  ; Ignores NO_TIMER
         lda     #$00
         sta     cshown
         jsr     curdraw
@@ -711,7 +711,7 @@ track:  .byte   $55, $2A        ; Even pixels lit, in even and odd bytes
 
 baron:          .byte   $00     ; Bit 7: the gauge's bar is on the screen
 cshown:         .byte   $00     ; $80 cursor inverted, $C0 normal phase
-blink_timer:    .byte   TIMER_NONE ; The blink timer's handle
+blink_timer:    .byte   NO_TIMER ; The blink timer's handle
 
         .bss
 

@@ -3585,7 +3585,7 @@ IDENTICAL, every module and program.
 |---|---|
 | `libsrc/dos33/open.s` | Its header defines an fdtab entry: `fdtab[fd]`, `.sizeof(FD)` bytes at offset `fd * .sizeof(FD)`. "Slot" was never defined, and the library also uses it for the Apple II's peripheral slots (`fm_slot`, `,S6`). `slot` and `cslot` are `entry` and `centry` |
 | `libsrc/dos33/fm.inc` | `REF_SLOT` is `REF_ENTRY` |
-| `libsrc/dos33/fm.s`, `seekend.s` (`sslot` is `entry`), `rwcommon.s`, `rwfile.s`, `test/filetest.c`, sections 4.1, 5.5 and 10.1 of this document | "entry" for an fdtab entry. The timer library's slots, a table of its own, keep their name |
+| `libsrc/dos33/fm.s`, `seekend.s` (`sslot` is `entry`), `rwcommon.s`, `rwfile.s`, `test/filetest.c`, sections 4.1, 5.5 and 10.1 of this document | "entry" for an fdtab entry. The timer library's slots, a table of its own, keep their name (since renamed: timer entries, 10.78) |
 
 Verified: `tools/samebytes.sh` against `8b1918e` reports the tree
 IDENTICAL, every module and program.
@@ -3636,8 +3636,8 @@ IDENTICAL, every module and program.
 | `libsrc/dos33/machine.inc` | `STACK_EMPTY` (S for an empty stack) and `CURLIN_DIRECT` (CURLIN+1 while BASIC runs a typed command) |
 | `libsrc/dos33/exec.s` | The two names in place of `$FF` |
 | `libsrc/dos33/stat.s` | -1 as `#<-1` and `#>-1` |
-| `libsrc/timer/timer.inc` | `TIMER_NONE` and `CLOCK_UNSET`, the C headers' `A2_TIMER_NONE` and `A2_CLOCK_UNSET` |
-| `libsrc/timer/timer.s`, `settime.s`, `libsrc/s80/s80.s` | The names in place of `$FF`; `s80.s` asserts that bit 7 tells `TIMER_NONE` from a slot, as its tests of `gslot` assume |
+| `libsrc/timer/timer.inc` | `TIMER_NONE` and `CLOCK_UNSET`, the C headers' `A2_TIMER_NONE` and `A2_CLOCK_UNSET` (since renamed `NO_TIMER` and `A2_NO_TIMER`, 10.80) |
+| `libsrc/timer/timer.s`, `settime.s`, `libsrc/s80/s80.s` | The names in place of `$FF`; `s80.s` asserts that bit 7 tells `TIMER_NONE` from a slot, as its tests of `gslot` assume (now `NO_TIMER`, an entry's number and `gauge_timer`: 10.78, 10.80) |
 | `libsrc/vt/vt.inc`, `vt.s`, `libsrc/s70/s70.s` | `UCMASK_KEEP`: the value of cc65's `uppercasemask` that keeps lowercase |
 
 `crt0.s`'s `ldx #$FF` is stock code (VENDORED.md), so it stays.
@@ -3791,7 +3791,7 @@ IDENTICAL, every module and program.
 | `libsrc/vt/cputc.s`, `libsrc/s80/cputc.s` | `cmp #CR` and `cmp #LF` in place of `$0D` and `$0A` |
 | `libsrc/vt/vt.inc`, `vt.s` | `VT_SIG0`-`VT_SIG3`: the bytes `VT_ID0`-`VT_ID3` hold on a VideoTerm, which `vtinit` compares with in place of $38, $18, $01 and $82 |
 | `libsrc/timer/timer.inc` | `TMR_PERIODIC` (1) and `TMR_ONESHOT` (0): `tmr_per`'s values |
-| `libsrc/s70/s70.s`, `libsrc/s80/s80.s` | Those in place of `#$01` and `#$00`. In `s70.s`, `cslot` starts as `TIMER_NONE` and its comments say `TIMER_NONE` for $FF; the gauge's thumb is `HGR_DOTS`, and the cell test `cpy #HI_BIT` |
+| `libsrc/s70/s70.s`, `libsrc/s80/s80.s` | Those in place of `#$01` and `#$00`. In `s70.s`, `cslot` starts as `TIMER_NONE` and its comments say `TIMER_NONE` for $FF (now `blink_timer` and `NO_TIMER`: 10.78, 10.80); the gauge's thumb is `HGR_DOTS`, and the cell test `cpy #HI_BIT` |
 
 Verified: `tools/samebytes.sh` against `6cfe0b1` reports the tree
 IDENTICAL, every module and program.
@@ -3858,6 +3858,16 @@ check labels changed. `make emutest` passes all 18 runs.
 `tools/samebytes.sh` reports `timer.o` and the programs that link it
 DIFFERENT, from the flag change. Verified: `make simtest` passes, and
 timersim measures `a2_tick` at 88.5 cycles, as before. `make emutest` passes all 18 runs.
+
+### 10.80 NO_TIMER
+
+| File | Change |
+|---|---|
+| `libsrc/timer/timer.inc`, `include/a2timer.h` | `TIMER_NONE` and `A2_TIMER_NONE` are `NO_TIMER` and `A2_NO_TIMER`. The value ($FF) is not a handle, like a null pointer: `a2_timer_start`'s result when all `MAX_TIMERS` entries are in use, the contents of a handle variable holding no timer, and an argument `a2_timer_stop` ignores. The old names and comments suggested only the first |
+| `libsrc/timer/timer.s`, `libsrc/s70/s70.s`, `libsrc/s80/s80.s`, `test/timertest.c`, `test/sim/timersim.c` | The new names |
+| Records 10.57, 10.62 and 10.77 of this document | A pointer to the later renames where they name slots, `cslot`, `gslot` or `TIMER_NONE` |
+
+`tools/samebytes.sh` reports the library and tests IDENTICAL.
 
 ## 11. Sources
 

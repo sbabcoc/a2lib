@@ -73,12 +73,12 @@ int main (void)
     check ("stop", count == 10);
 
     ok = 1;
-    for (i = 0; i < 4; ++i) { h[i] = a2_timer_start (1000, counter, 0); ok &= h[i] != A2_TIMER_NONE; }
+    for (i = 0; i < 4; ++i) { h[i] = a2_timer_start (1000, counter, 0); ok &= h[i] != A2_NO_TIMER; }
     check ("4 timers", ok);
-    check ("5th fails", a2_timer_start (1000, counter, 0) == A2_TIMER_NONE);
+    check ("5th fails", a2_timer_start (1000, counter, 0) == A2_NO_TIMER);
     for (i = 0; i < 4; ++i) a2_timer_stop (h[i]);
     check ("0 ms = 1 tick", (count = 0, ticks = 0, a2_timer_start (0, counter, 0), run (3), fired_tick == 1));
-    check ("65535 ms accepted", (h[0] = a2_timer_start (65535U, counter, 0)) != A2_TIMER_NONE);
+    check ("65535 ms accepted", (h[0] = a2_timer_start (65535U, counter, 0)) != A2_NO_TIMER);
     a2_timer_stop (h[0]);
 
     /* Cycle cost with one active timer */

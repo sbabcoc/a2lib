@@ -96,7 +96,7 @@ static void timer_tests (void)
     count = 0;
     start = a2_millis ();
     h[0] = a2_timer_start (100, counter, 0);
-    check ("one-shot starts", h[0] != A2_TIMER_NONE);
+    check ("one-shot starts", h[0] != A2_NO_TIMER);
     poll_for (300);
     check ("one-shot fires once", count == 1);
     check ("one-shot after 100 ms", fired_at - start >= 97 && fired_at - start <= 104);
@@ -113,11 +113,11 @@ static void timer_tests (void)
     ok = 1;
     for (i = 0; i < 4; ++i) {
         h[i] = a2_timer_start (1000, counter, 0);
-        ok &= h[i] != A2_TIMER_NONE;
+        ok &= h[i] != A2_NO_TIMER;
     }
     check ("4 timers", ok);
     h[4] = a2_timer_start (1000, counter, 0);
-    check ("5th fails", h[4] == A2_TIMER_NONE);
+    check ("5th fails", h[4] == A2_NO_TIMER);
     for (i = 0; i < 4; ++i) {
         a2_timer_stop (h[i]);
     }

@@ -24,7 +24,10 @@ MS_PER_TICK_MOD   = MS_PER_TICK_NUMER .mod MS_PER_TICK_DENOM ; The rest (160)
 .define MS_TICKS(ms) ((ms) * MS_PER_TICK_DENOM + MS_PER_TICK_NUMER / 2) / MS_PER_TICK_NUMER
 
 MAX_TIMERS      = 4             ; Timers that can run at once: one entry each
-TIMER_NONE      = $FF           ; No entry (C: A2_TIMER_NONE)
+NO_TIMER        = $FF           ; Not a timer handle (C: A2_NO_TIMER):
+                                ; a2_timer_start's result when all
+                                ; MAX_TIMERS entries are in use, and a
+                                ; handle variable holding no timer
 CLOCK_UNSET     = $FFFFFFFF     ; a2_clock_age: never set (C: A2_CLOCK_UNSET)
 
 ; Timer entry flags

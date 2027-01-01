@@ -106,8 +106,8 @@ s80done:
         sta     s80_marker
 
         ; Remove the gauge, if shown. Here and in gauge_show, bit 7 of
-        ; gauge_timer tells TIMER_NONE from a handle
-        .assert (TIMER_NONE & $80) <> 0 && MAX_TIMERS <= $80, error
+        ; gauge_timer tells NO_TIMER from a handle
+        .assert (NO_TIMER & $80) <> 0 && MAX_TIMERS <= $80, error
         bit     gauge_timer
         bmi     :+
         jsr     gauge_hide
@@ -512,7 +512,7 @@ gauge_show:
         lda     #TMR_ONESHOT
         sta     tmr_per
         jsr     a2_timer_arm
-        cmp     #TIMER_NONE
+        cmp     #NO_TIMER
         beq     :+              ; No gauge
         sta     gauge_timer
         jmp     disp_gauge_draw
@@ -522,11 +522,11 @@ gauge_show:
 ; The gauge's timer callback, also used at exit: forget the handle (a one-shot
 ; frees its own) and have the display remove the gauge.
 ;
-; Output:       gauge_timer   byte      TIMER_NONE
+; Output:       gauge_timer   byte      NO_TIMER
 ; Changes:      A, X, Y and flags; the display.
 
 gauge_hide:
-        lda     #TIMER_NONE     ; The one-shot has freed its entry
+        lda     #NO_TIMER       ; The one-shot has freed its entry
         sta     gauge_timer
         jmp     disp_gauge_erase
 
@@ -616,7 +616,7 @@ s80_x:          .byte   $00     ; The cursor's column; 80: wrap pending
 s80_y:          .byte   $00     ; The cursor's row
 s80_left:       .byte   $00     ; The leftmost visible column
 s80_follow:     .byte   FLAG_ON ; Bit 7: follow the cursor
-gauge_timer:    .byte   TIMER_NONE ; The gauge's timer handle; bit 7: none
+gauge_timer:    .byte   NO_TIMER ; The gauge's timer handle; bit 7: none
 need:           .byte   $00     ; s80_show: the column to reach
 
         .segment        "LOWBSS"
