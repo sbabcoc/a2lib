@@ -1,10 +1,12 @@
 ;
 ; Scott Babcock, 2026-11-20
 ;
-; The tick hook that the wait loops of cgetc() and kbhit() call each time they
-; increment RNDH. It does nothing until the cooperative timer, linked when the
-; program or a display library uses it, points it at its tick routine. In the
-; timer library and each display library. For details, see section 6.3 of
+; The tick hook, which the wait loops of cgetc() and kbhit() call each time
+; they increment RNDH, and a2_tickon, which says whether the cooperative timer
+; is in use. The hook just returns unless the timer is linked, in which case
+; the timer's constructor points it at a2_tick. This module is in the timer
+; library and in each display library, so that their wait loops can call the
+; hook whether or not the timer is linked. For details, see section 6.3 of
 ; DESIGN.
 ;
 
