@@ -4,9 +4,9 @@
 ;
 ; cputc(), cputcxy() and the routines other conio functions write with, for
 ; the Soft-70 library: to the VideoTerm, as in the VideoTerm library, or into
-; the 80 x 24 model. Characters are handled as cc65's are: uppercase unless
-; the display shows lowercase, INVFLG applied, and controls shown as their
-; letters.
+; the 80 x 24 model. Characters are handled as cc65's cputc() handles them:
+; uppercase unless the display shows lowercase, INVFLG applied, and controls
+; shown as their letters.
 ;
 ; cputs() relies on cputc() not changing ptr1, and chline() on cputdirect()
 ; not changing tmp1 and tmp2. For details, see section 3.8 of DESIGN.

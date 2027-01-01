@@ -2,9 +2,9 @@
 ; Oliver Schmidt, 12.01.2005
 ; Scott Babcock, 2026-11-12
 ;
-; write() for files and the console, as cc65's without its ProDOS O_APPEND
-; path: the file code moves a file opened with O_APPEND to its end. For
-; details, see section 4.2 of DESIGN.
+; write() for files and the console: cc65's write() without its ProDOS
+; O_APPEND path, since the file code moves a file opened with O_APPEND to its
+; end. For details, see section 4.2 of DESIGN.
 ;
 
         .export         _write

@@ -2,9 +2,9 @@
 ; Kevin Ruland
 ; Scott Babcock, 2026-11-12
 ;
-; cgetc() for the timer library, as cc65's, with a wait loop that ticks the
-; cooperative timer each time it increments RNDH. The library's selector links
-; it, so that cgets() and cscanf() get it too.
+; cgetc() for the timer library. It is cc65's cgetc(), except that its wait
+; loop ticks the cooperative timer each time it increments RNDH. The library's
+; selector links it, so that cgets() and cscanf() get it too.
 ;
 ; If open_apple key is pressed then the high-bit of the key is set.
 ;

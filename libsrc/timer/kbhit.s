@@ -3,11 +3,11 @@
 ; Ullrich von Bassewitz, 2005-03-25
 ; Scott Babcock, 2026-11-13
 ;
-; kbhit() for the timer library: cc65's, except that when no key is waiting
-; and the timer is in use, it first waits for a key or the next tick (at most
-; about 3.9 ms) in the same loop as cgetc(). A program that polls kbhit()
-; thus keeps the timer counting and its callbacks running. For details, see
-; section 6.3 of DESIGN.
+; kbhit() for the timer library. It is cc65's kbhit(), except that when no key
+; is waiting and the timer is in use, it first waits for a key or the next
+; tick (at most about 3.9 ms) in the same loop as cgetc(). A program that
+; polls kbhit() thus keeps the timer counting and its callbacks running. For
+; details, see section 6.3 of DESIGN.
 ;
 
         .export _kbhit

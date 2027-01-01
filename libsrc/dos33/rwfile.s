@@ -15,9 +15,10 @@
 ;                 close.
 ;   Other files:  raw.
 ;
-; Like cc65's, this may change ptr1-ptr3, but it preserves ptr4, which it uses
-; for the control block: cc65's fgets keeps its destination in ptr4 across
-; fgetc and read. For details, see sections 5.1 and 5.3 of DESIGN.
+; Like cc65's read() and write(), this may change ptr1-ptr3, but it preserves
+; ptr4, which it uses for the control block: cc65's fgets keeps its
+; destination in ptr4 across fgetc and read. For details, see sections 5.1 and
+; 5.3 of DESIGN.
 ;
 
         .export         rwfile

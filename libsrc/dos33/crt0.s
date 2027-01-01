@@ -2,10 +2,11 @@
 ; Oliver Schmidt, 2009-09-15
 ; Scott Babcock, 2026-11-12
 ;
-; Startup code for DOS 3.3 programs, as cc65's without the ProDOS paths. The
-; 6502 RESET and IRQ vectors in Language Card RAM are patched before the
-; module constructors run, so that the interrupt handlers can replace the IRQ
-; vector and chain to it. For details, see sections 6.1 and 7 of DESIGN.
+; Startup code for DOS 3.3 programs: cc65's Apple II startup code without the
+; ProDOS paths. The 6502 RESET and IRQ vectors in Language Card RAM are
+; patched before the module constructors run, so that the interrupt handlers
+; can replace the IRQ vector and chain to it. For details, see sections 6.1
+; and 7 of DESIGN.
 ;
 
         .export         done, return

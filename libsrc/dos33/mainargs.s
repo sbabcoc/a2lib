@@ -7,9 +7,9 @@
 ; Oliver Schmidt, 2005-04-05
 ; Scott Babcock, 2026-11-18
 ;
-; argc and argv for main(), from the REM on the command line, as cc65's, or
-; from the arguments exec() leaves after its command in page 2. argv[0] is "":
-; DOS 3.3 doesn't keep the program's name.
+; argc and argv for main(), from the REM on the command line as cc65's
+; mainargs.s does, or from the arguments exec() leaves after its command in
+; page 2. argv[0] is "": DOS 3.3 doesn't keep the program's name.
 ;
 ; exec()'s stub prints the command, which DOS stores at $200 from its Ctrl-D
 ; through its CR, and puts "$00 REM cmdline $00" right after the CR. A typed

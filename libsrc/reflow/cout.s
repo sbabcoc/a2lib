@@ -2,10 +2,11 @@
 ; Oliver Schmidt, 03.03.2007
 ; Scott Babcock, 2026-11-13
 ;
-; COUT for the reflow library: as cc65's, but a JMP in DATA that reflow_on()
-; can point at its filter. All stdio console output passes through it. The
-; library's selector links it in place of cc65's; the display libraries have
-; their own. For details, see section 3.7 of DESIGN.
+; COUT for the reflow library: cc65's COUT, except that it starts with a JMP
+; in DATA that reflow_on() can point at its filter. All stdio console output
+; passes through it. The library's selector links it in place of cc65's COUT;
+; the display libraries have their own. For details, see section 3.7 of
+; DESIGN.
 ;
 
         .export         COUT, a2_rawcout, a2_coutvec
