@@ -38,8 +38,8 @@ DOS_BUFS        := $9D00        ; The first buffer's name field
 RWTS_LOCATE     := $03E3
 RWTS_ENTRY      := $03D9
 
-NSLOTS          = 7             ; Slots 1-7
-NDRIVES         = 2             ; Drives 1-2
+SLOT_COUNT      = 7             ; Expansion slots 1-7
+DRIVE_COUNT     = 2             ; Drives 1-2 per disk controller
 
 ; RWTS's input/output control block ("Beneath Apple DOS" ch. 6, "IOB")
 .struct IOB

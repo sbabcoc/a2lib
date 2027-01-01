@@ -185,7 +185,7 @@ location:
         lda     (path),y
         sec
         sbc     #'1'
-        cmp     #NSLOTS         ; Slots 1-7
+        cmp     #SLOT_COUNT     ; Slots 1-7
         bcs     @bad
         adc     #1
         sta     fm_slot
@@ -237,7 +237,7 @@ endpart:
 drive:  lda     (path),y
         sec
         sbc     #'1'
-        cmp     #NDRIVES        ; Drives 1-2
+        cmp     #DRIVE_COUNT    ; Drives 1-2
         bcs     @no
         pha
         iny

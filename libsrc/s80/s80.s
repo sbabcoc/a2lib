@@ -107,7 +107,7 @@ s80done:
 
         ; Remove the gauge, if shown. Here and in gauge_show, bit 7 of gslot
         ; tells TIMER_NONE from a slot
-        .assert (TIMER_NONE & $80) <> 0 && NSLOT <= $80, error
+        .assert (TIMER_NONE & $80) <> 0 && MAX_TIMERS <= $80, error
         bit     gslot
         bmi     :+
         jsr     gauge_hide

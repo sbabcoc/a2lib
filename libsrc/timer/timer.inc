@@ -23,7 +23,7 @@ MS_PER_TICK_MOD   = MS_PER_TICK_NUMER .mod MS_PER_TICK_DENOM ; The rest (160)
 ; Ticks for a given number of milliseconds, rounded (for constants)
 .define MS_TICKS(ms) ((ms) * MS_PER_TICK_DENOM + MS_PER_TICK_NUMER / 2) / MS_PER_TICK_NUMER
 
-NSLOT           = 4             ; Timer slots
+MAX_TIMERS      = 4             ; Timers that can run at once: one slot each
 TIMER_NONE      = $FF           ; No slot (C: A2_TIMER_NONE)
 CLOCK_UNSET     = $FFFFFFFF     ; a2_clock_age: never set (C: A2_CLOCK_UNSET)
 

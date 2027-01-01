@@ -211,7 +211,7 @@ a2_tick:
         ; Count down the active timers
 slots:  lda     nact
         beq     check
-        ldx     #NSLOT-1
+        ldx     #MAX_TIMERS-1
 sl:     lda     s_flag,x
         and     #TF_ACTIVE
         beq     next
@@ -304,7 +304,7 @@ dl:     lda     s_flag,x
         jsr     dvec
         ldx     dslot
 dn:     inx
-        cpx     #NSLOT
+        cpx     #MAX_TIMERS
         bne     dl
 
         lda     saveinv
@@ -432,7 +432,7 @@ a2_timer_arm:
 :       lda     s_flag,x
         beq     found
         inx
-        cpx     #NSLOT
+        cpx     #MAX_TIMERS
         bne     :-
         lda     #TIMER_NONE
         ldx     #$00
@@ -491,7 +491,7 @@ a2_timer_restart:
 ; Changes:      A, X and flags; the slot, and nact if it was counting.
 
 _a2_timer_stop:
-        cmp     #NSLOT
+        cmp     #MAX_TIMERS
         bcs     @done
         tax
         lda     s_flag,x
@@ -567,13 +567,13 @@ nact:           .byte   0       ; Active (counting) timers
 anydue:         .byte   0
 busy:           .byte   0       ; Bit 7: callbacks running
 
-s_flag:         .res    NSLOT, 0
-s_remlo:        .res    NSLOT, 0
-s_remhi:        .res    NSLOT, 0
-s_ivlo:         .res    NSLOT, 0
-s_ivhi:         .res    NSLOT, 0
-s_fnlo:         .res    NSLOT, 0
-s_fnhi:         .res    NSLOT, 0
+s_flag:         .res    MAX_TIMERS, 0
+s_remlo:        .res    MAX_TIMERS, 0
+s_remhi:        .res    MAX_TIMERS, 0
+s_ivlo:         .res    MAX_TIMERS, 0
+s_ivhi:         .res    MAX_TIMERS, 0
+s_fnlo:         .res    MAX_TIMERS, 0
+s_fnhi:         .res    MAX_TIMERS, 0
 
 tmr_ticks:      .word   0       ; a2_timer_arm's arguments: ticks,
 tmr_fn:         .word   0       ; the callback,
