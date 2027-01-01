@@ -1,6 +1,6 @@
 ;
 ; The cooperative timer's shared definitions: the tick length, the timer
-; slots' flags, and the symbols that the timer, the software clock and the
+; entries' flags, and the symbols that the timer, the software clock and the
 ; display libraries share. The input hooks the timer replaces are in
 ; machine.inc. For details, see section 6.3 of DESIGN.
 ;
@@ -23,12 +23,12 @@ MS_PER_TICK_MOD   = MS_PER_TICK_NUMER .mod MS_PER_TICK_DENOM ; The rest (160)
 ; Ticks for a given number of milliseconds, rounded (for constants)
 .define MS_TICKS(ms) ((ms) * MS_PER_TICK_DENOM + MS_PER_TICK_NUMER / 2) / MS_PER_TICK_NUMER
 
-MAX_TIMERS      = 4             ; Timers that can run at once: one slot each
-TIMER_NONE      = $FF           ; No slot (C: A2_TIMER_NONE)
+MAX_TIMERS      = 4             ; Timers that can run at once: one entry each
+TIMER_NONE      = $FF           ; No entry (C: A2_TIMER_NONE)
 CLOCK_UNSET     = $FFFFFFFF     ; a2_clock_age: never set (C: A2_CLOCK_UNSET)
 
-; Slot flags
-TF_ALLOC        = $80           ; Slot in use
+; Timer entry flags
+TF_ALLOC        = $80           ; Entry in use
 TF_ACTIVE       = $40           ; Counting down
 TF_PERIODIC     = $20           ; Restarts when it expires
 TF_DUE          = $01           ; Expired, callback not yet run

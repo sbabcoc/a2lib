@@ -965,7 +965,7 @@ made before increment 9, half-pixel shift included.
    copied; the window was verified unchanged before Soft-70 was built on
    it (10.12).
 3. **Cursor:** an inverse block, blinking at about 2 Hz (250 ms per
-   phase) from a periodic timer; steady if no timer slot is free.
+   phase) from a periodic timer; steady if no timer is free.
 4. **Fonts:** the default font is compiled in; `s70_font(set, nibble)`
    replaces it with one nibble of a 768-byte set read by the program, so
    merged period files work. Selecting the second set of a merged file
@@ -2174,12 +2174,13 @@ waiting.
 |---|---|
 | `unsigned long a2_millis (void)` | Milliseconds counted since startup |
 | `void a2_idle (void)` | Wait one counted tick and run due callbacks |
-| `unsigned char a2_timer_start (unsigned ms, void (*fn) (void), unsigned char periodic)` | Start a one-shot or periodic timer; returns a handle, or a failure value when all slots are in use |
+| `unsigned char a2_timer_start (unsigned ms, void (*fn) (void), unsigned char periodic)` | Start a one-shot or periodic timer; returns a handle, or a failure value when no timer is free |
 | `void a2_timer_stop (unsigned char handle)` | Stop it |
 | `unsigned long a2_clock_age (void)` | Seconds since the software clock was last set, or `A2_CLOCK_UNSET` |
 
-- A fixed table of 4 timer slots, to keep memory small. A one-shot
-  timer's slot is freed when it fires; a periodic one's when stopped.
+- A fixed table of 4 timer entries (`MAX_TIMERS`), to keep memory
+  small; a timer's handle is its entry's number. A one-shot timer's
+  entry is freed when it fires; a periodic one's when stopped.
 - Internally, `a2_timer_arm` (interval in ticks) and `a2_timer_restart`
   touch no zero page, so the window's gauge can use them from inside
   `cputc` (where `cputs` keeps `ptr1` and `chline` `tmp1`/`tmp2`).
@@ -2258,8 +2259,8 @@ was low. Resident code and data:
 | `tick.s` | 5 | Any `cgetc` or `kbhit` |
 | Hook in each wait loop | 3 per loop | Same |
 
-Most of `timer.s` is the dispatcher's save and restore and the slot
-tables; `a2_timer_start`'s ms-to-tick arithmetic is cc65's runtime (10.76). Programs that use none
+Most of `timer.s` is the dispatcher's save and restore and the timer
+entries' tables; `a2_timer_start`'s ms-to-tick arithmetic is cc65's runtime (10.76). Programs that use none
 of these pay only the hook: `filetest` is unchanged, `vttest` grew by 11
 bytes. The window's gauge adds about 150 bytes to `win.s`, and because
 the gauge uses the timer, programs linked with `a2lib-c40win.lib`
@@ -2269,7 +2270,7 @@ include `timer.s` (`wintest` grew by 1,374 bytes, gauge checks included).
 real modules, built for its `sim6502` target, with stubs for the few
 Apple II-only imports: `test/sim/timersim.c` checks the Bresenham
 arithmetic against an exact model, ms-to-tick rounding (100 ms = 26
-ticks), one-shot and periodic timers, slot limits, zero-page
+ticks), one-shot and periodic timers, the timer limit, zero-page
 preservation and the clock, and measures `a2_tick` with sim65's cycle
 counter; `test/sim/gaugesim.c` linked the real `win.s` (at `$0C00`, so
 the text screen is free) and checked what the gauge leaves on screen
@@ -2611,7 +2612,7 @@ output.
 
 | File | Role |
 |---|---|
-| `libsrc/dos33/timer.inc`, `timer.s` | Tick counting, slots, dispatcher, API, `KSW` input routine (6.3) |
+| `libsrc/dos33/timer.inc`, `timer.s` | Tick counting, timer entries, dispatcher, API, `KSW` input routine (6.3) |
 | `libsrc/dos33/tick.s` | The hook vector the wait loops call |
 | `libsrc/dos33/cgetc.s`, `kbhit.s` | Modified copies of stock modules: tick hook; `kbhit` waits one tick while the timer is in use |
 | `libsrc/dos33/gettime.s`, `settime.s` | Modified copies of stock modules: software clock under DOS 3.3, stock code under ProDOS; `a2_clock_age` |
@@ -3835,6 +3836,17 @@ check. `make emutest` passes all 18 runs, timertest's 19 checks included.
 `tools/samebytes.sh` reports only `s80.o` and the programs that link it
 DIFFERENT: `s70.o` and both `cpeekc.o` are byte-identical. Verified:
 `make simtest` passes. `make emutest` passes all 18 runs.
+
+### 10.78 Timer entries, not slots
+
+| File | Change |
+|---|---|
+| `libsrc/timer/timer.inc`, `timer.s` | A timer's place in the table is its entry, and its handle is the entry's number: "slot" means an expansion slot everywhere else (10.57). The tables are `entry_flags`, `entry_left_lo`/`_hi`, `entry_interval_lo`/`_hi` and `entry_callback_lo`/`_hi`, in place of `s_flag`, `s_remlo`, `s_ivlo`, `s_fnlo` and their high bytes, with a comment on why they are parallel tables: X, the entry's number, indexes each one directly. `dslot` is `dispatch_entry`, the `slots` label `countdown` |
+| `libsrc/s70/s70.s`, `libsrc/s80/s80.s` | `cslot` and `gslot` are `blink_timer` and `gauge_timer`, the handles of the cursor's and the gauge's timers |
+| `include/a2timer.h`, `test/timertest.c`, `test/sim/timersim.c`, sections 3.8, 6.3 and 8 of this document | "No timer is free" and "4 timers" in place of slots |
+
+`tools/samebytes.sh` reports the library IDENTICAL; only the two tests'
+check labels changed.
 
 ## 11. Sources
 

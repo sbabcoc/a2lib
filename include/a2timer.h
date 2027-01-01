@@ -30,7 +30,7 @@
 #ifndef _A2TIMER_H
 #define _A2TIMER_H
 
-#define A2_TIMER_NONE   0xFF            /* a2_timer_start: no free slot */
+#define A2_TIMER_NONE   0xFF            /* a2_timer_start: none free */
 #define A2_CLOCK_UNSET  0xFFFFFFFFUL    /* a2_clock_age: never set */
 
 /* Milliseconds counted since the program started. */
@@ -42,12 +42,12 @@ void a2_idle (void);
 
 /* Call fn after ms milliseconds (rounded to ticks), once or, if periodic
 ** is nonzero, every ms milliseconds. Returns a handle, or A2_TIMER_NONE
-** if all 4 slots are in use. A one-shot timer's slot is freed when it
+** if 4 timers are already running. A one-shot timer is freed when it
 ** fires. */
 unsigned char __fastcall__ a2_timer_start (unsigned ms, void (*fn) (void),
                                           unsigned char periodic);
 
-/* Stop a timer and free its slot. */
+/* Stop a timer and free it. */
 void __fastcall__ a2_timer_stop (unsigned char handle);
 
 /* Seconds since the software clock was last set with clock_settime, or

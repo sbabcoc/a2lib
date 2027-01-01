@@ -12,6 +12,9 @@
 ; zero page and the monitor's cursor are saved around them, and no callback
 ; starts while another runs.
 ;
+; Each timer has an entry in a table of MAX_TIMERS, and its handle is the
+; entry's number.
+;
 ; Soft-70 starts and restarts timers through an interface that leaves the zero
 ; page alone, since it runs inside cputc(). Everything the constructor sets is
 ; in DATA, as the startup code clears BSS after the constructors run. For
@@ -141,14 +144,14 @@ timerdone:
 ; a2_tickhook from the wait loops, with LC bank 2 enabled for reading.
 ;
 ; Input:        t_err         byte      milliseconds not yet in t_ms
-;               s_flag        byte[4]   each slot's TF_* flags
+;               entry_flags   byte[4]   each entry's TF_* flags
 ; Output:       t_ms          long      milliseconds since startup
 ;               t_rem         word      milliseconds into the current second
 ;               t_sec         long      seconds since startup
 ;               t_sec60       byte      t_sec modulo 60
-; Changes:      A, X and Y; the slots' counts and flags, nact and anydue. CH,
-;               CV, BASL, BASH and INVFLG, and the C zero page from sreg to
-;               tmp4, are saved before callbacks and restored after
+; Changes:      A, X and Y; the entries' counts and flags, nact and anydue.
+;               CH, CV, BASL, BASH and INVFLG, and the C zero page from sreg
+;               to tmp4, are saved before callbacks and restored after
 ;               (dispatch).
 
 a2_tick:
@@ -186,10 +189,10 @@ a2_tick:
         inc     t_rem+1
 :       lda     t_rem+1
         cmp     #>MS_PER_SEC
-        bcc     slots
+        bcc     countdown
         lda     t_rem
         cmp     #<MS_PER_SEC
-        bcc     slots
+        bcc     countdown
         sbc     #<MS_PER_SEC    ; At most 1003: the high byte becomes 0
         sta     t_rem
         lda     #$00
@@ -209,35 +212,36 @@ a2_tick:
 :       stx     t_sec60
 
         ; Count down the active timers
-slots:  lda     nact
+countdown:
+        lda     nact
         beq     check
         ldx     #MAX_TIMERS-1
-sl:     lda     s_flag,x
+sl:     lda     entry_flags,x
         and     #TF_ACTIVE
         beq     next
-        lda     s_remlo,x
+        lda     entry_left_lo,x
         bne     :+
-        dec     s_remhi,x
-:       dec     s_remlo,x
+        dec     entry_left_hi,x
+:       dec     entry_left_lo,x
         bne     next
-        lda     s_remhi,x
+        lda     entry_left_hi,x
         bne     next
 
         ; Expired: due; periodic ones restart, one-shots stop counting
-        lda     s_flag,x
+        lda     entry_flags,x
         ora     #TF_DUE
-        sta     s_flag,x
+        sta     entry_flags,x
         and     #TF_PERIODIC
         beq     @oneshot
-        lda     s_ivlo,x
-        sta     s_remlo,x
-        lda     s_ivhi,x
-        sta     s_remhi,x
+        lda     entry_interval_lo,x
+        sta     entry_left_lo,x
+        lda     entry_interval_hi,x
+        sta     entry_left_hi,x
         jmp     @due
 @oneshot:
-        lda     s_flag,x
+        lda     entry_flags,x
         and     #<~TF_ACTIVE
-        sta     s_flag,x
+        sta     entry_flags,x
         dec     nact
 @due:   lda     #$01
         sta     anydue
@@ -251,16 +255,17 @@ check:  lda     anydue
 done:   rts
 
 ;-----------------------------------------------------------------------------
-; Run the callbacks of the due timers, freeing each due one-shot's slot.
+; Run the callbacks of the due timers, freeing each due one-shot's entry.
 ;
-; Input:        s_flag        byte[4]   TF_DUE marks a due timer
-;               s_fnlo        byte[4]   each slot's callback, low byte (high
-;                                       byte in s_fnhi)
+; Input:        entry_flags   byte[4]   TF_DUE marks a due timer
+;               entry_callback_lo, entry_callback_hi
+;                             byte[4]   each entry's callback, low and high
+;                                       bytes
 ; Output:       anydue        byte      0
-; Changes:      A, X and Y; s_flag, dvec and dslot; what the callbacks change.
-;               CH, CV, BASL, BASH and INVFLG, and the C zero page from sreg
-;               to tmp4, are saved before callbacks and restored after. busy
-;               is FLAG_ON while they run.
+; Changes:      A, X and Y; entry_flags, dvec and dispatch_entry; what the
+;               callbacks change. CH, CV, BASL, BASH and INVFLG, and the C
+;               zero page from sreg to tmp4, are saved before callbacks and
+;               restored after. busy is FLAG_ON while they run.
 
 dispatch:
         lda     #FLAG_ON
@@ -284,25 +289,25 @@ dispatch:
         lda     #$00
         sta     anydue
         ldx     #$00
-dl:     lda     s_flag,x
+dl:     lda     entry_flags,x
         and     #TF_DUE
         beq     dn
-        lda     s_flag,x
+        lda     entry_flags,x
         and     #TF_PERIODIC
         bne     @periodic
-        lda     #$00            ; One-shot: free the slot
+        lda     #$00            ; One-shot: free the entry
         beq     @flag           ; Branch always
 @periodic:
-        lda     s_flag,x
+        lda     entry_flags,x
         and     #<~TF_DUE
-@flag:  sta     s_flag,x
-        lda     s_fnlo,x
+@flag:  sta     entry_flags,x
+        lda     entry_callback_lo,x
         sta     dvec+1
-        lda     s_fnhi,x
+        lda     entry_callback_hi,x
         sta     dvec+2
-        stx     dslot
+        stx     dispatch_entry
         jsr     dvec
-        ldx     dslot
+        ldx     dispatch_entry
 dn:     inx
         cpx     #MAX_TIMERS
         bne     dl
@@ -372,8 +377,9 @@ _a2_idle:
 ;                                       nonzero to restart it each time it
 ;                                       expires
 ; Output:       X:A           unsigned char
-;                                       the handle (the slot), or
-;                                       A2_TIMER_NONE ($FF) if no slot is free
+;                                       the handle (the entry's number),
+;                                       or A2_TIMER_NONE ($FF) if no entry
+;                                       is free
 ; Changes:      Y; tmr_ticks, tmr_fn, tmr_per; ptr1-ptr3 and sreg (cc65's
 ;               umul8x16r24 and udiv32by16r16). Pops ms and fn.
 
@@ -416,20 +422,20 @@ _a2_timer_start:
 
 ;-----------------------------------------------------------------------------
 ; Start a timer, for Soft-70's model, which must leave the C zero page alone:
-; find a free slot and fill it.
+; find a free entry and fill it.
 ;
 ; Input:        tmr_ticks     word      the interval in ticks, at least 1
 ;               tmr_fn        void (*)()
 ;                                       the callback
 ;               tmr_per       byte      nonzero: periodic
-; Output:       A             byte      the handle (the slot), or TIMER_NONE
-;                                       if no slot is free
+; Output:       A             byte      the handle (the entry's number), or
+;                                       TIMER_NONE if no entry is free
 ;               X             byte      0
-; Changes:      Flags; the slot and nact. Leaves the zero page alone.
+; Changes:      Flags; the entry and nact. Leaves the zero page alone.
 
 a2_timer_arm:
         ldx     #$00
-:       lda     s_flag,x
+:       lda     entry_flags,x
         beq     found
         inx
         cpx     #MAX_TIMERS
@@ -438,20 +444,20 @@ a2_timer_arm:
         ldx     #$00
         rts
 found:  lda     tmr_ticks
-        sta     s_ivlo,x
-        sta     s_remlo,x
+        sta     entry_interval_lo,x
+        sta     entry_left_lo,x
         lda     tmr_ticks+1
-        sta     s_ivhi,x
-        sta     s_remhi,x
+        sta     entry_interval_hi,x
+        sta     entry_left_hi,x
         lda     tmr_fn
-        sta     s_fnlo,x
+        sta     entry_callback_lo,x
         lda     tmr_fn+1
-        sta     s_fnhi,x
+        sta     entry_callback_hi,x
         lda     tmr_per
         beq     :+
         lda     #TF_PERIODIC
 :       ora     #TF_ALLOC | TF_ACTIVE
-        sta     s_flag,x
+        sta     entry_flags,x
         inc     nact
         txa
         ldx     #$00
@@ -461,45 +467,45 @@ found:  lda     tmr_ticks
 ; Restart a timer from its full interval, for Soft-70's model.
 ;
 ; Prepare:      a2_timer_arm
-; Input:        X             byte      the handle (the slot)
-; Changes:      A and flags; the slot, and nact if it wasn't counting. X and Y
-;               are unchanged.
+; Input:        X             byte      the handle (the entry's number)
+; Changes:      A and flags; the entry, and nact if it wasn't counting. X
+;               and Y are unchanged.
 
 a2_timer_restart:
-        lda     s_ivlo,x
-        sta     s_remlo,x
-        lda     s_ivhi,x
-        sta     s_remhi,x
-        lda     s_flag,x
+        lda     entry_interval_lo,x
+        sta     entry_left_lo,x
+        lda     entry_interval_hi,x
+        sta     entry_left_hi,x
+        lda     entry_flags,x
         and     #TF_ACTIVE
         bne     :+
         inc     nact
-:       lda     s_flag,x
+:       lda     entry_flags,x
         ora     #TF_ACTIVE
         and     #<~TF_DUE
-        sta     s_flag,x
+        sta     entry_flags,x
         rts
 
 ;-----------------------------------------------------------------------------
-; Stop a timer and free its slot. A handle that isn't a slot, such as
-; A2_TIMER_NONE, is ignored.
+; Stop a timer and free its entry. A handle that isn't an entry's number, such
+; as A2_TIMER_NONE, is ignored.
 ;
 ; Signature:    void __fastcall__ a2_timer_stop (unsigned char handle)
 ; Prepare:      a2_timer_start()
 ; Input:        A             unsigned char
 ;                                       timer handle
-; Changes:      A, X and flags; the slot, and nact if it was counting.
+; Changes:      A, X and flags; the entry, and nact if it was counting.
 
 _a2_timer_stop:
         cmp     #MAX_TIMERS
         bcs     @done
         tax
-        lda     s_flag,x
+        lda     entry_flags,x
         and     #TF_ACTIVE
         beq     @free
         dec     nact
 @free:  lda     #$00
-        sta     s_flag,x
+        sta     entry_flags,x
 @done:  rts
 
 ; ------------------------------------------------------------------------
@@ -567,13 +573,16 @@ nact:           .byte   0       ; Active (counting) timers
 anydue:         .byte   0
 busy:           .byte   0       ; Bit 7: callbacks running
 
-s_flag:         .res    MAX_TIMERS, 0
-s_remlo:        .res    MAX_TIMERS, 0
-s_remhi:        .res    MAX_TIMERS, 0
-s_ivlo:         .res    MAX_TIMERS, 0
-s_ivhi:         .res    MAX_TIMERS, 0
-s_fnlo:         .res    MAX_TIMERS, 0
-s_fnhi:         .res    MAX_TIMERS, 0
+; The timer entries, as parallel tables rather than an array of structures:
+; the entry's number, in X, indexes every table directly, with no multiply.
+; Words are split into low and high tables for the same reason.
+entry_flags:       .res MAX_TIMERS, 0 ; TF_* flags
+entry_left_lo:     .res MAX_TIMERS, 0 ; Ticks left until due
+entry_left_hi:     .res MAX_TIMERS, 0
+entry_interval_lo: .res MAX_TIMERS, 0 ; Full interval in ticks, for restarts
+entry_interval_hi: .res MAX_TIMERS, 0
+entry_callback_lo: .res MAX_TIMERS, 0 ; Callback address
+entry_callback_hi: .res MAX_TIMERS, 0
 
 tmr_ticks:      .word   0       ; a2_timer_arm's arguments: ticks,
 tmr_fn:         .word   0       ; the callback,
@@ -581,7 +590,7 @@ tmr_per:        .byte   0       ; and nonzero for periodic
 
 dvec:           jmp     $0000   ; Callback, stored by dispatch (an indirect
                                 ; JMP could hit the NMOS JMP ($xxFF) bug)
-dslot:          .byte   0
+dispatch_entry: .byte   0       ; Entry whose callback dispatch is running
 zpsave:         .res    ZPLEN, 0
 savech:         .byte   0
 savecv:         .byte   0

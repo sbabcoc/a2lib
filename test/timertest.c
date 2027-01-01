@@ -115,7 +115,7 @@ static void timer_tests (void)
         h[i] = a2_timer_start (1000, counter, 0);
         ok &= h[i] != A2_TIMER_NONE;
     }
-    check ("4 slots", ok);
+    check ("4 timers", ok);
     h[4] = a2_timer_start (1000, counter, 0);
     check ("5th fails", h[4] == A2_TIMER_NONE);
     for (i = 0; i < 4; ++i) {

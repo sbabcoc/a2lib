@@ -21,7 +21,7 @@
 ; The position gauge is a bar on the bottom scanline, dotted across the full
 ; width with a solid thumb over the 70 visible columns, drawn and removed with
 ; EOR, so it needs nothing restored. The cursor is the cell at the cursor
-; drawn in inverse, blinking with a periodic timer when a slot is free.
+; drawn in inverse, blinking with a periodic timer when one is free.
 ;
 ; Programs using Soft-70 are linked with --start-addr 0x4000, so that the
 ; hi-res page ($2000-$3FFF) isn't part of the program; the model's buffer and
@@ -504,12 +504,13 @@ barxor: ldy     #39
 
 ;-----------------------------------------------------------------------------
 ; Show the cursor, panning to it if following: its cell inverted, blinking
-; with a periodic timer, or steady if no timer slot is free.
+; with a periodic timer, or steady if no timer is free.
 ;
 ; Output:       C             flag      clear: shown; set: its column isn't
 ;                                       visible
 ;               cshown        byte      $80 if shown
-;               cslot         byte      the blink timer's slot, or TIMER_NONE
+;               blink_timer   byte      the blink timer's handle, or
+;                                       TIMER_NONE
 ; Changes:      A, X, Y and flags; ccol and ccrow; the cell; what s80_show and
 ;               disp_cell change.
 
@@ -530,8 +531,8 @@ s70_curshow:
         sta     tmr_fn+1
         lda     #TMR_PERIODIC
         sta     tmr_per
-        jsr     a2_timer_arm    ; TIMER_NONE if no slot: a steady cursor
-        sta     cslot
+        jsr     a2_timer_arm    ; TIMER_NONE if none free: a steady cursor
+        sta     blink_timer
         lda     #CUR_SHOWN
         sta     cshown
         jsr     curdraw
@@ -542,14 +543,14 @@ s70_curshow:
 ; Remove the cursor, if shown, and stop its blink timer.
 ;
 ; Input:        cshown        byte      bit 7: the cursor is shown
-;               cslot         byte      its timer's slot, or TIMER_NONE
+;               blink_timer   byte      its timer's handle, or TIMER_NONE
 ; Output:       cshown        byte      0
 ; Changes:      A, X, Y and flags; the cell; what disp_cell changes.
 
 s70_curhide:
         bit     cshown
         bpl     :+
-        lda     cslot
+        lda     blink_timer
         jsr     _a2_timer_stop  ; Ignores TIMER_NONE
         lda     #$00
         sta     cshown
@@ -710,7 +711,7 @@ track:  .byte   $55, $2A        ; Even pixels lit, in even and odd bytes
 
 baron:          .byte   $00     ; Bit 7: the gauge's bar is on the screen
 cshown:         .byte   $00     ; $80 cursor inverted, $C0 normal phase
-cslot:          .byte   TIMER_NONE      ; The blink timer's slot
+blink_timer:    .byte   TIMER_NONE ; The blink timer's handle
 
         .bss
 

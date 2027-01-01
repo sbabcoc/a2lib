@@ -3,7 +3,7 @@
 ** (DESIGN.md 6.3), run by "make simtest". Links the real timer.s, tick.s,
 ** kbhit.s, gettime.s and settime.s, built for sim65, and checks the
 ** Bresenham arithmetic against an exact model, ms-to-tick conversion,
-** one-shot and periodic timers, slots, zero-page preservation and the
+** one-shot and periodic timers, the timer limit, zero-page preservation and the
 ** clock; it also reports a2_tick's measured cycle cost (the tick-length
 ** constant in timer.inc assumes about 87.5 cycles including JSR and RTS).
 */
@@ -74,7 +74,7 @@ int main (void)
 
     ok = 1;
     for (i = 0; i < 4; ++i) { h[i] = a2_timer_start (1000, counter, 0); ok &= h[i] != A2_TIMER_NONE; }
-    check ("4 slots", ok);
+    check ("4 timers", ok);
     check ("5th fails", a2_timer_start (1000, counter, 0) == A2_TIMER_NONE);
     for (i = 0; i < 4; ++i) a2_timer_stop (h[i]);
     check ("0 ms = 1 tick", (count = 0, ticks = 0, a2_timer_start (0, counter, 0), run (3), fired_tick == 1));

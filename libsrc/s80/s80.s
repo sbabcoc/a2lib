@@ -10,7 +10,7 @@
 ; itself.
 ;
 ; After each pan, a position gauge shows which columns are visible, and a
-; one-shot timer removes it after a second, if a timer slot is free.
+; one-shot timer removes it after a second, if a timer is free.
 ;
 ; The buffer holds screen codes XOR #$A0, so that zeroed memory is a blank
 ; screen. The startup code clears BSS after the constructors run, so all the
@@ -105,10 +105,10 @@ s80done:
         lda     #$00            ; No text marker after exit
         sta     s80_marker
 
-        ; Remove the gauge, if shown. Here and in gauge_show, bit 7 of gslot
-        ; tells TIMER_NONE from a slot
+        ; Remove the gauge, if shown. Here and in gauge_show, bit 7 of
+        ; gauge_timer tells TIMER_NONE from a handle
         .assert (TIMER_NONE & $80) <> 0 && MAX_TIMERS <= $80, error
-        bit     gslot
+        bit     gauge_timer
         bmi     :+
         jsr     gauge_hide
 :
@@ -487,16 +487,17 @@ back:   lda     s80_x
 
 ;-----------------------------------------------------------------------------
 ; Restart the gauge's one-shot timer, or arm one if none is counting, then
-; have the display show the gauge. No gauge if no timer slot is free.
+; have the display show the gauge. No gauge if no timer is free.
 ;
-; Input:        gslot         byte      the gauge's timer slot; bit 7: none
-; Output:       gslot         byte      the slot, if one was armed
-; Changes:      A, X, Y and flags; the timer's slot, tmr_ticks, tmr_fn and
+; Input:        gauge_timer   byte      the gauge's timer handle; bit 7:
+;                                       none
+; Output:       gauge_timer   byte      the handle, if one was armed
+; Changes:      A, X, Y and flags; the timer's entry, tmr_ticks, tmr_fn and
 ;               tmr_per; the display. Leaves the C zero page alone: this runs
 ;               inside cputc.
 
 gauge_show:
-        ldx     gslot
+        ldx     gauge_timer
         bmi     :+
         jsr     a2_timer_restart
         jmp     disp_gauge_draw
@@ -513,20 +514,20 @@ gauge_show:
         jsr     a2_timer_arm
         cmp     #TIMER_NONE
         beq     :+              ; No gauge
-        sta     gslot
+        sta     gauge_timer
         jmp     disp_gauge_draw
 :       rts
 
 ;-----------------------------------------------------------------------------
-; The gauge's timer callback, also used at exit: forget the slot (a one-shot
+; The gauge's timer callback, also used at exit: forget the handle (a one-shot
 ; frees its own) and have the display remove the gauge.
 ;
-; Output:       gslot         byte      TIMER_NONE
+; Output:       gauge_timer   byte      TIMER_NONE
 ; Changes:      A, X, Y and flags; the display.
 
 gauge_hide:
-        lda     #TIMER_NONE     ; The one-shot has freed its slot
-        sta     gslot
+        lda     #TIMER_NONE     ; The one-shot has freed its entry
+        sta     gauge_timer
         jmp     disp_gauge_erase
 
 ; ------------------------------------------------------------------------
@@ -615,7 +616,7 @@ s80_x:          .byte   $00     ; The cursor's column; 80: wrap pending
 s80_y:          .byte   $00     ; The cursor's row
 s80_left:       .byte   $00     ; The leftmost visible column
 s80_follow:     .byte   FLAG_ON ; Bit 7: follow the cursor
-gslot:          .byte   TIMER_NONE      ; Gauge's timer slot; bit 7: none
+gauge_timer:    .byte   TIMER_NONE ; The gauge's timer handle; bit 7: none
 need:           .byte   $00     ; s80_show: the column to reach
 
         .segment        "LOWBSS"
