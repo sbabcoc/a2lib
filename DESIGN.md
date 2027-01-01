@@ -3846,7 +3846,7 @@ DIFFERENT: `s70.o` and both `cpeekc.o` are byte-identical. Verified:
 | `include/a2timer.h`, `test/timertest.c`, `test/sim/timersim.c`, sections 3.8, 6.3 and 8 of this document | "No timer is free" and "4 timers" in place of slots |
 
 `tools/samebytes.sh` reports the library IDENTICAL; only the two tests'
-check labels changed.
+check labels changed. `make emutest` passes all 18 runs.
 
 ## 11. Sources
 
