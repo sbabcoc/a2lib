@@ -40,6 +40,10 @@ TF_DUE          = $01           ; Expired, callback not yet run
 TMR_PERIODIC    = 1
 TMR_ONESHOT     = 0
 
+; The C runtime's zero page that a callback may change and dispatch saves
+; around it: sreg, regsave, ptr1-ptr4 and tmp1-tmp4, contiguous from sreg
+CALLBACK_ZP_LEN = 18
+
 MS_PER_SEC      = 1000          ; t_rem counts milliseconds up to it
 
 ; The tick

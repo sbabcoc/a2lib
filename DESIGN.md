@@ -3869,6 +3869,17 @@ timersim measures `a2_tick` at 88.5 cycles, as before. `make emutest` passes all
 
 `tools/samebytes.sh` reports the library and tests IDENTICAL.
 
+### 10.81 CALLBACK_ZP_LEN
+
+| File | Change |
+|---|---|
+| `libsrc/timer/timer.inc` | `CALLBACK_ZP_LEN` (18): the C runtime's zero page, `sreg` through `tmp4`, that a callback may change and `dispatch` saves around it |
+| `libsrc/timer/timer.s` | It replaces `ZPLEN`, and `saved_c_zp` replaces `zpsave`, which was also the name of `crt0.s`'s unrelated save area |
+| `test/timerzp.s`, `Makefile` | The test includes `timer.inc` for the length in place of its own copy of 18; `timertest` and `timersim` assemble it with `libsrc/timer` and `libsrc/dos33` as include directories |
+
+`tools/samebytes.sh` reports the library and tests IDENTICAL, and
+`make simtest` passes.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

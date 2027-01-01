@@ -13,11 +13,10 @@
         .import         _kbhit, _zp_fired
 
         .include        "zeropage.inc"
-
-ZPLEN = 18
+        .include        "timer.inc"
 
 _zp_check:
-        ldx     #ZPLEN-1
+        ldx     #CALLBACK_ZP_LEN-1
 :       txa
         eor     #$5A
         sta     sreg,x
@@ -28,7 +27,7 @@ _zp_check:
         lda     _zp_fired
         beq     :-
 
-        ldx     #ZPLEN-1
+        ldx     #CALLBACK_ZP_LEN-1
 :       txa
         eor     #$5A
         cmp     sreg,x

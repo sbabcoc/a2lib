@@ -277,7 +277,7 @@ build/test/reflows70: test/reflowtest.c lib/a2lib-soft70.o lib/a2lib-reflow.o $(
 
 build/test/timertest: test/timertest.c test/timerzp.s $(L_TIMER)
 	@mkdir -p $(@D)
-	$(CL65) -t $(TARGET) -O -I include -m $@.map -o $@ test/timertest.c test/timerzp.s $(L_TIMER)
+	$(CL65) -t $(TARGET) -O -I include $(TEST_ASM) --asm-include-dir libsrc/timer -m $@.map -o $@ test/timertest.c test/timerzp.s $(L_TIMER)
 
 # The IP65 timer driver with IP65 and the Uthernet II: linked ahead of
 # IP65's libraries, so it replaces IP65's own timer_read
@@ -303,7 +303,7 @@ $(SIM_DIR)/%.o: libsrc/reflow/%.s $(DOS33_INC)
 	$(CA65) -t sim6502 -I libsrc/dos33 -o $@ $<
 
 $(SIM_DIR)/timersim: test/sim/timersim.c test/sim/shim.s test/timerzp.s $(SIM_OBJ)
-	$(CL65) -t sim6502 -O -I include -o $@ $^
+	$(CL65) -t sim6502 -O -I include $(TEST_ASM) --asm-include-dir libsrc/timer -o $@ $^
 
 S70_SIM_MODS := s80 cputc cpeekc gotoxy gotoy wherex wherey clrscr s70 font
 S70_SIM_OBJ  := $(patsubst %,$(SIM_DIR)/s70/%.o,$(S70_SIM_MODS))

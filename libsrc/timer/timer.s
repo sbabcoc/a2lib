@@ -31,8 +31,7 @@
         .include        "timer.inc"
         .include        "machine.inc"
 
-ZPLEN = 18                      ; sreg, regsave, ptr1-ptr4, tmp1-tmp4
-        .assert tmp4 = sreg + ZPLEN - 1, lderror, "C zero page not contiguous"
+        .assert tmp4 = sreg + CALLBACK_ZP_LEN - 1, lderror, "C zero page not contiguous"
 
         .segment        "ONCE"
 
@@ -272,9 +271,9 @@ done:   rts
 dispatch:
         lda     #FLAG_ON
         sta     in_callback
-        ldx     #ZPLEN-1
+        ldx     #CALLBACK_ZP_LEN-1
 :       lda     sreg,x
-        sta     zpsave,x
+        sta     saved_c_zp,x
         dex
         bpl     :-
         lda     CH
@@ -326,8 +325,8 @@ dispatch_next:
         sta     CV
         lda     savech
         sta     CH
-        ldx     #ZPLEN-1
-:       lda     zpsave,x
+        ldx     #CALLBACK_ZP_LEN-1
+:       lda     saved_c_zp,x
         sta     sreg,x
         dex
         bpl     :-
@@ -601,7 +600,7 @@ tmr_per:        .byte   0       ; and nonzero for periodic
 dvec:           jmp     $0000   ; Callback, stored by dispatch (an indirect
                                 ; JMP could hit the NMOS JMP ($xxFF) bug)
 dispatch_entry: .byte   0       ; Entry whose callback dispatch is running
-zpsave:         .res    ZPLEN, 0
+saved_c_zp:     .res    CALLBACK_ZP_LEN, 0 ; The C zero page, during callbacks
 savech:         .byte   0
 savecv:         .byte   0
 savebas:        .word   0
