@@ -3848,6 +3848,17 @@ DIFFERENT: `s70.o` and both `cpeekc.o` are byte-identical. Verified:
 `tools/samebytes.sh` reports the library IDENTICAL; only the two tests'
 check labels changed. `make emutest` passes all 18 runs.
 
+### 10.79 The timer's bookkeeping by name
+
+| File | Change |
+|---|---|
+| `libsrc/timer/timer.s` | `nact` is `active_timers`, the number of entries counting down, whose 0 lets `a2_tick` skip the countdown (the common path the tick length assumes); `anydue` is `timers_due`; `busy` is `in_callback`. Each gets a comment saying what it summarizes or guards. The loop labels `sl`, `next`, `dl` and `dn` are `countdown_loop`, `countdown_next`, `dispatch_loop` and `dispatch_next` |
+| `libsrc/timer/timer.s` | `timers_due` was the one flag set to 1 and tested with `lda`/`beq`; it is now set to `FLAG_ON` and tested with `bit`/`bpl`, like the library's other flags. Same size and timing: `bit` and `lda` absolute are both 3 bytes and 4 cycles |
+
+`tools/samebytes.sh` reports `timer.o` and the programs that link it
+DIFFERENT, from the flag change. Verified: `make simtest` passes, and
+timersim measures `a2_tick` at 88.5 cycles, as before.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

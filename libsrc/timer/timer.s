@@ -149,10 +149,10 @@ timerdone:
 ;               t_rem         word      milliseconds into the current second
 ;               t_sec         long      seconds since startup
 ;               t_sec60       byte      t_sec modulo 60
-; Changes:      A, X and Y; the entries' counts and flags, nact and anydue.
-;               CH, CV, BASL, BASH and INVFLG, and the C zero page from sreg
-;               to tmp4, are saved before callbacks and restored after
-;               (dispatch).
+; Changes:      A, X and Y; the entries' counts and flags, active_timers and
+;               timers_due. CH, CV, BASL, BASH and INVFLG, and the C zero
+;               page from sreg to tmp4, are saved before callbacks and
+;               restored after (dispatch).
 
 a2_tick:
         ; Milliseconds this tick: MS_PER_TICK_WHOLE, plus 1 when t_err +
@@ -213,19 +213,20 @@ a2_tick:
 
         ; Count down the active timers
 countdown:
-        lda     nact
+        lda     active_timers
         beq     check
         ldx     #MAX_TIMERS-1
-sl:     lda     entry_flags,x
+countdown_loop:
+        lda     entry_flags,x
         and     #TF_ACTIVE
-        beq     next
+        beq     countdown_next
         lda     entry_left_lo,x
         bne     :+
         dec     entry_left_hi,x
 :       dec     entry_left_lo,x
-        bne     next
+        bne     countdown_next
         lda     entry_left_hi,x
-        bne     next
+        bne     countdown_next
 
         ; Expired: due; periodic ones restart, one-shots stop counting
         lda     entry_flags,x
@@ -242,15 +243,16 @@ sl:     lda     entry_flags,x
         lda     entry_flags,x
         and     #<~TF_ACTIVE
         sta     entry_flags,x
-        dec     nact
-@due:   lda     #$01
-        sta     anydue
-next:   dex
-        bpl     sl
+        dec     active_timers
+@due:   lda     #FLAG_ON
+        sta     timers_due
+countdown_next:
+        dex
+        bpl     countdown_loop
 
-check:  lda     anydue
-        beq     done
-        bit     busy
+check:  bit     timers_due
+        bpl     done
+        bit     in_callback
         bpl     dispatch
 done:   rts
 
@@ -261,15 +263,15 @@ done:   rts
 ;               entry_callback_lo, entry_callback_hi
 ;                             byte[4]   each entry's callback, low and high
 ;                                       bytes
-; Output:       anydue        byte      0
+; Output:       timers_due    byte      0
 ; Changes:      A, X and Y; entry_flags, dvec and dispatch_entry; what the
 ;               callbacks change. CH, CV, BASL, BASH and INVFLG, and the C
 ;               zero page from sreg to tmp4, are saved before callbacks and
-;               restored after. busy is FLAG_ON while they run.
+;               restored after. in_callback is FLAG_ON while they run.
 
 dispatch:
         lda     #FLAG_ON
-        sta     busy
+        sta     in_callback
         ldx     #ZPLEN-1
 :       lda     sreg,x
         sta     zpsave,x
@@ -287,11 +289,12 @@ dispatch:
         sta     saveinv
 
         lda     #$00
-        sta     anydue
+        sta     timers_due
         ldx     #$00
-dl:     lda     entry_flags,x
+dispatch_loop:
+        lda     entry_flags,x
         and     #TF_DUE
-        beq     dn
+        beq     dispatch_next
         lda     entry_flags,x
         and     #TF_PERIODIC
         bne     @periodic
@@ -308,9 +311,10 @@ dl:     lda     entry_flags,x
         stx     dispatch_entry
         jsr     dvec
         ldx     dispatch_entry
-dn:     inx
+dispatch_next:
+        inx
         cpx     #MAX_TIMERS
-        bne     dl
+        bne     dispatch_loop
 
         lda     saveinv
         sta     INVFLG
@@ -328,7 +332,7 @@ dn:     inx
         dex
         bpl     :-
         lda     #$00
-        sta     busy
+        sta     in_callback
         rts
 
 ;-----------------------------------------------------------------------------
@@ -431,7 +435,8 @@ _a2_timer_start:
 ; Output:       A             byte      the handle (the entry's number), or
 ;                                       TIMER_NONE if no entry is free
 ;               X             byte      0
-; Changes:      Flags; the entry and nact. Leaves the zero page alone.
+; Changes:      Flags; the entry and active_timers. Leaves the zero page
+;               alone.
 
 a2_timer_arm:
         ldx     #$00
@@ -458,7 +463,7 @@ found:  lda     tmr_ticks
         lda     #TF_PERIODIC
 :       ora     #TF_ALLOC | TF_ACTIVE
         sta     entry_flags,x
-        inc     nact
+        inc     active_timers
         txa
         ldx     #$00
         rts
@@ -468,8 +473,8 @@ found:  lda     tmr_ticks
 ;
 ; Prepare:      a2_timer_arm
 ; Input:        X             byte      the handle (the entry's number)
-; Changes:      A and flags; the entry, and nact if it wasn't counting. X
-;               and Y are unchanged.
+; Changes:      A and flags; the entry, and active_timers if it wasn't
+;               counting. X and Y are unchanged.
 
 a2_timer_restart:
         lda     entry_interval_lo,x
@@ -479,7 +484,7 @@ a2_timer_restart:
         lda     entry_flags,x
         and     #TF_ACTIVE
         bne     :+
-        inc     nact
+        inc     active_timers
 :       lda     entry_flags,x
         ora     #TF_ACTIVE
         and     #<~TF_DUE
@@ -494,7 +499,8 @@ a2_timer_restart:
 ; Prepare:      a2_timer_start()
 ; Input:        A             unsigned char
 ;                                       timer handle
-; Changes:      A, X and flags; the entry, and nact if it was counting.
+; Changes:      A, X and flags; the entry, and active_timers if it was
+;               counting.
 
 _a2_timer_stop:
         cmp     #MAX_TIMERS
@@ -503,7 +509,7 @@ _a2_timer_stop:
         lda     entry_flags,x
         and     #TF_ACTIVE
         beq     @free
-        dec     nact
+        dec     active_timers
 @free:  lda     #$00
         sta     entry_flags,x
 @done:  rts
@@ -569,9 +575,13 @@ t_rem:          .word   0       ; Milliseconds into the current second
 t_sec:          .dword  0       ; Seconds since startup
 t_sec60:        .byte   0       ; t_sec modulo 60
 
-nact:           .byte   0       ; Active (counting) timers
-anydue:         .byte   0
-busy:           .byte   0       ; Bit 7: callbacks running
+active_timers:  .byte   0       ; Timers counting down (entries with
+                                ; TF_ACTIVE); 0 lets a2_tick skip the
+                                ; countdown
+timers_due:     .byte   0       ; FLAG_ON while any entry has TF_DUE, until
+                                ; dispatch runs their callbacks
+in_callback:    .byte   0       ; FLAG_ON while dispatch runs callbacks, so
+                                ; none starts inside another
 
 ; The timer entries, as parallel tables rather than an array of structures:
 ; the entry's number, in X, indexes every table directly, with no multiply.
