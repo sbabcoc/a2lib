@@ -22,7 +22,8 @@ tp              = ptr1          ; struct timespec*: the caller's time
 ; Signature:    int __fastcall__ clock_settime (clockid_t clk_id, const struct
 ;               timespec* tp)
 ; Overrides:    cc65's clock_settime()
-; Input:        C stack       clockid_t ignored
+; Input:        C stack       clockid_t ignored: CLOCK_REALTIME is the only
+;                                       clock
 ;               X:A           struct timespec*
 ;                                       the time
 ; Output:       clk_offset    long      tv_sec - t_sec
@@ -48,7 +49,7 @@ _clock_settime:
         sta     clk_setat,y
         iny
         tya
-        eor     #4
+        eor     #.sizeof(timespec::tv_sec)
         bne     :-
         lda     #$80
         sta     clk_isset

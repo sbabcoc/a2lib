@@ -29,7 +29,8 @@ tp              = ptr2          ; struct timespec*: the caller's time
 ; Signature:    int __fastcall__ clock_gettime (clockid_t clk_id, struct
 ;               timespec* tp)
 ; Overrides:    cc65's clock_gettime()
-; Input:        C stack       clockid_t ignored
+; Input:        C stack       clockid_t ignored: CLOCK_REALTIME is the only
+;                                       clock
 ;               X:A           struct timespec*
 ;                                       where to store the time
 ; Output:       *tp           struct timespec
