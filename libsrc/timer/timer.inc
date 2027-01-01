@@ -41,8 +41,12 @@ TMR_PERIODIC    = 1
 TMR_ONESHOT     = 0
 
 ; The C runtime's zero page that a callback may change and dispatch saves
-; around it: sreg, regsave, ptr1-ptr4 and tmp1-tmp4, contiguous from sreg
-CALLBACK_ZP_LEN = 18
+; around it: sreg, regsave, ptr1-ptr4 and tmp1-tmp4, contiguous from sreg.
+; That is everything cc65 saves (zpsavespace) except c_sp, the 2 bytes
+; before sreg, which a callback, being C, leaves as it found it. A .define,
+; so that only the modules that use it need zeropage.inc; the unary + keeps
+; ca65 from reading the parentheses as a parameter list.
+.define CALLBACK_ZP_LEN +(zpsavespace - 2)
 
 MS_PER_SEC      = 1000          ; t_rem counts milliseconds up to it
 

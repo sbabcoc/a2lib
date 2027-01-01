@@ -3880,6 +3880,14 @@ timersim measures `a2_tick` at 88.5 cycles, as before. `make emutest` passes all
 `tools/samebytes.sh` reports the library and tests IDENTICAL, and
 `make simtest` passes.
 
+Later, the length is derived in place of the 18: `zpsavespace - 2`, the
+zero page cc65's own zeropage.inc says to save, less `c_sp`, which a C
+callback leaves balanced. `sreg` and `tmp4` are fixed only at link time,
+too late for `.res`, but zpsavespace is an assembly-time constant. It is
+a `.define`, since zeropage.inc has no include guard and five modules that
+include `timer.inc` don't include it. The link-time assertion still checks
+that the range runs from `sreg` to `tmp4`. Still IDENTICAL.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,
