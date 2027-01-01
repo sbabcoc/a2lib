@@ -21,7 +21,7 @@
         .export         _a2_millis, _a2_idle, _a2_timer_start, _a2_timer_stop
         .constructor    timerinit
         .destructor     timerdone
-        .import         popax
+        .import         umul8x16r24, udiv32by16r16, popax
 
         .include        "zeropage.inc"
         .include        "apple2.inc"
@@ -373,8 +373,8 @@ _a2_idle:
 ; Output:       X:A           unsigned char
 ;                                       the handle (the slot), or
 ;                                       A2_TIMER_NONE ($FF) if no slot is free
-; Changes:      Y; tmr_ticks, tmr_fn, tmr_per, ms, prod, mult and rem. Pops ms
-;               and fn.
+; Changes:      Y; tmr_ticks, tmr_fn, tmr_per; ptr1-ptr3 and sreg (cc65's
+;               umul8x16r24 and udiv32by16r16). Pops ms and fn.
 
 _a2_timer_start:
         sta     tmr_per
@@ -382,73 +382,31 @@ _a2_timer_start:
         sta     tmr_fn
         stx     tmr_fn+1
         jsr     popax           ; ms
-        sta     ms
-        stx     ms+1
 
-        ; prod = ms * TICK_DEN (24 bits)
-        lda     #$00
-        sta     prod
-        sta     prod+1
-        sta     prod+2
-        lda     #TICK_DEN
-        sta     mult
-        ldx     #8
-ml:     asl     prod
-        rol     prod+1
-        rol     prod+2
-        asl     mult
-        bcc     :+
+        ; ticks = (ms * TICK_DEN + TICK_MSDEN / 2) / TICK_MSDEN
+        ldy     #TICK_DEN
+        sty     ptr1
+        jsr     umul8x16r24     ; 24-bit product in ptr1:sreg
         clc
-        lda     prod
-        adc     ms
-        sta     prod
-        lda     prod+1
-        adc     ms+1
-        sta     prod+1
-        bcc     :+
-        inc     prod+2
-:       dex
-        bne     ml
-
-        ; Round: prod += TICK_MSDEN / 2
-        clc
-        lda     prod
+        lda     ptr1
         adc     #<(TICK_MSDEN / 2)
-        sta     prod
-        lda     prod+1
+        sta     ptr1
+        lda     ptr1+1
         adc     #>(TICK_MSDEN / 2)
-        sta     prod+1
-        bcc     :+
-        inc     prod+2
-
-        ; ticks = prod / TICK_MSDEN (quotient replaces prod)
-:       lda     #$00
-        sta     rem
-        sta     rem+1
-        ldx     #24
-dv:     asl     prod
-        rol     prod+1
-        rol     prod+2
-        rol     rem
-        rol     rem+1
-        lda     rem
-        sec
-        sbc     #<TICK_MSDEN
-        tay
-        lda     rem+1
-        sbc     #>TICK_MSDEN
-        bcc     :+
-        sta     rem+1
-        sty     rem
-        inc     prod
-:       dex
-        bne     dv
+        sta     ptr1+1
+        lda     sreg
+        adc     #0
+        sta     ptr2
+        lda     #0
+        sta     ptr2+1
+        lda     #<TICK_MSDEN
+        ldx     #>TICK_MSDEN
+        jsr     udiv32by16r16   ; Quotient in X:A
 
         ; At least one tick
-        lda     prod
         sta     tmr_ticks
-        lda     prod+1
-        sta     tmr_ticks+1
+        stx     tmr_ticks+1
+        txa
         ora     tmr_ticks
         bne     a2_timer_arm
         inc     tmr_ticks
@@ -631,7 +589,3 @@ savek:          .word   0       ; KSW and DOS's saved KSW at startup
 savedos:        .word   0
 viados:         .byte   0       ; Bit 7: installed as DOS's true input routine
 
-ms:             .word   0       ; a2_timer_start's arithmetic
-prod:           .res    3, 0
-mult:           .byte   0
-rem:            .word   0

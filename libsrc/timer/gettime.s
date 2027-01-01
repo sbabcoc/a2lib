@@ -7,7 +7,7 @@
 ; up-time. For details, see section 6.3 of DESIGN.
 ;
 
-        .import         incsp1, return0
+        .import         incsp1, return0, umul16x16r32
         .import         clk_offset
 
         .include        "time.inc"
@@ -15,11 +15,13 @@
         .include        "timer.inc"
 
 NSEC_PER_MS     = 1000000
-REM_BITS        = 10            ; t_rem, below MS_PER_SEC, fits in these
-        .assert MS_PER_SEC <= 1 << REM_BITS, error
+NSEC_SHIFT      = 6             ; NSEC_PER_MS is NSEC_FACTOR << NSEC_SHIFT, so
+NSEC_FACTOR     = NSEC_PER_MS >> NSEC_SHIFT ; a 16x16 multiply can take it
+        .assert NSEC_FACTOR << NSEC_SHIFT = NSEC_PER_MS, error
+        .assert NSEC_FACTOR < $10000, error
 
 ; Shared storage
-tp              = ptr1          ; struct timespec*: the caller's time
+tp              = ptr2          ; struct timespec*: the caller's time
 
 ;-----------------------------------------------------------------------------
 ; Read the software clock. Before clock_settime, the time is the up-time.
@@ -34,7 +36,8 @@ tp              = ptr1          ; struct timespec*: the caller's time
 ;                                       tv_sec: t_sec + clk_offset; tv_nsec:
 ;                                       t_rem * NSEC_PER_MS
 ;               X:A           int       0
-; Changes:      Y; tp, mul, addend and nsec. Pops clk_id.
+; Changes:      Y; tp; ptr1, ptr3 and sreg (cc65's umul16x16r32). Pops
+;               clk_id.
 
 _clock_gettime:
         sta     tp
@@ -53,56 +56,32 @@ _clock_gettime:
         eor     #.sizeof(timespec::tv_sec)
         bne     :-
 
-        ; tv_nsec = t_rem * NSEC_PER_MS: shift-and-add over t_rem's REM_BITS
+        ; tv_nsec = t_rem * NSEC_FACTOR << NSEC_SHIFT
         lda     t_rem
-        sta     mul
+        sta     ptr1
         lda     t_rem+1
-        sta     mul+1
-        lda     #<NSEC_PER_MS
-        sta     addend
-        lda     #>NSEC_PER_MS
-        sta     addend+1
-        lda     #^NSEC_PER_MS   ; Bits 16-23
-        sta     addend+2
-        lda     #<(NSEC_PER_MS >> 24)
-        sta     addend+3
-        ldx     #.sizeof(timespec::tv_nsec) - 1
-:       sta     nsec,x
+        sta     ptr1+1
+        lda     #<NSEC_FACTOR
+        ldx     #>NSEC_FACTOR
+        jsr     umul16x16r32    ; Product in ptr1:sreg
+        ldx     #NSEC_SHIFT
+:       asl     ptr1
+        rol     ptr1+1
+        rol     sreg
+        rol     sreg+1
         dex
-        bpl     :-
-        ldx     #REM_BITS
-mloop:  lsr     mul+1
-        ror     mul
-        bcc     noadd
-        clc
-        ldy     #$00
-:       lda     nsec,y
-        adc     addend,y
-        sta     nsec,y
-        iny
-        tya
-        eor     #.sizeof(timespec::tv_nsec)     ; Leaves C alone
         bne     :-
-noadd:  asl     addend
-        rol     addend+1
-        rol     addend+2
-        rol     addend+3
-        dex
-        bne     mloop
-
+        .assert .sizeof(timespec::tv_nsec) = 4, error
         ldy     #timespec::tv_nsec
-        ldx     #$00
-:       lda     nsec,x
+        lda     ptr1
         sta     (tp),y
         iny
-        inx
-        cpx     #.sizeof(timespec::tv_nsec)
-        bne     :-
+        lda     ptr1+1
+        sta     (tp),y
+        iny
+        lda     sreg
+        sta     (tp),y
+        iny
+        lda     sreg+1
+        sta     (tp),y
         jmp     return0
-
-        .bss
-
-mul:    .res    2               ; word: t_rem, shifted out bit by bit
-addend: .res    .sizeof(timespec::tv_nsec)      ; long: NSEC_PER_MS, doubled
-                                                ; each bit
-nsec:   .res    .sizeof(timespec::tv_nsec)      ; long: the product, tv_nsec

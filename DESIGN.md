@@ -2252,13 +2252,13 @@ was low. Resident code and data:
 
 | Module | Bytes | Linked by |
 |---|---|---|
-| `timer.s` | 836, plus 46 of startup code (freed) | Any use of the timer, the clock, or the window's gauge |
-| `gettime.s`, `settime.s` | 179 (+10 BSS), 156 | `clock_gettime`, `time()`; `clock_settime`, `a2_clock_age` |
+| `timer.s` | 656, plus 76 of startup code (freed); `a2_timer_start` also links cc65's `umul8x16r24` (45) and `udiv32by16r16` (49) | Any use of the timer, the clock, or the window's gauge |
+| `gettime.s`, `settime.s` | 78 plus cc65's `umul16x16r32` (44), 156 | `clock_gettime`, `time()`; `clock_settime`, `a2_clock_age` |
 | `tick.s` | 5 | Any `cgetc` or `kbhit` |
 | Hook in each wait loop | 3 per loop | Same |
 
-Most of `timer.s` is the dispatcher's save and restore, `a2_timer_start`'s
-24-bit ms-to-tick arithmetic, and the slot tables. Programs that use none
+Most of `timer.s` is the dispatcher's save and restore and the slot
+tables; `a2_timer_start`'s ms-to-tick arithmetic is cc65's runtime (10.76). Programs that use none
 of these pay only the hook: `filetest` is unchanged, `vttest` grew by 11
 bytes. The window's gauge adds about 150 bytes to `win.s`, and because
 the gauge uses the timer, programs linked with `a2lib-c40win.lib`
@@ -3803,6 +3803,24 @@ IDENTICAL, every module and program.
 
 Verified: `tools/samebytes.sh` against `eda3733` reports the tree
 IDENTICAL, every module and program.
+
+### 10.76 cc65's runtime for the clock's and the timer's arithmetic
+
+| File | Change |
+|---|---|
+| `libsrc/timer/gettime.s` | `tv_nsec` is `t_rem * NSEC_FACTOR` (15625) through cc65's `umul16x16r32`, shifted left `NSEC_SHIFT` (6) places: `NSEC_PER_MS` doesn't fit a 16-bit multiplier, but 15625 << 6 is it, which two assertions check. It replaces the module's own shift-and-add and its 10 bytes of BSS; `tp` moves to ptr2, since the routine uses ptr1 |
+| `libsrc/timer/timer.s` | `a2_timer_start`'s ms-to-tick conversion through cc65's `umul8x16r24` and `udiv32by16r16` in place of its own multiply and divide loops and their 8 bytes. The quotient is at most 16998, within the divide's 16 bits |
+
+Measured: `gettime.o` 125 + 10 BSS to 78, `timer.o` 719 to 613 bytes of
+CODE. The three routines are 44, 45 and 49 bytes, so with none linked
+before, a program using both saves 25 bytes, and more if it already links
+any of them; none of the test programs does. The routines take ptr1-ptr3
+and sreg, which a C call may change.
+
+`tools/samebytes.sh` reports `gettime.o`, `timer.o` and the programs that
+link them DIFFERENT, as expected. Verified: `make simtest` passes (43
+checks), including timersim's tick conversions and its `clock_gettime`
+check.
 
 ## 11. Sources
 
