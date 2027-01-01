@@ -60,7 +60,7 @@ _clock_settime:
 ;
 ; Signature:    unsigned long a2_clock_age ()
 ; Input:        clk_isset     byte      bit 7: the clock was set
-;               clk_setat     long      t_sec when it was
+;               clk_setat     long      t_sec when the clock was set
 ; Output:       sreg:X:A      long      t_sec - clk_setat, or A2_CLOCK_UNSET
 ;                                       ($FFFFFFFF) if the clock was never set
 ; Changes:      Flags. Y is unchanged.
