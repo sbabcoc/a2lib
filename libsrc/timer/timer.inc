@@ -11,16 +11,17 @@
 ; 3,844 cycles, plus the time spent in the tick routine itself (counted for
 ; its common path), 3,934.6 cycles in all. At the II+'s average CPU clock of
 ; 1,020,484 Hz (NTSC), that is 3.855620 ms, which the timer takes as
-; TICK_INT_PART + TICK_FRAC_NUMER / TICK_FRAC_DENOM ms. The Bresenham-style
-; error term in a2_tick distributes the fraction.
-TICK_INT_PART   = 3             ; Whole milliseconds per tick
-TICK_FRAC_NUMER = 160           ; The fraction of a millisecond: numerator
-TICK_FRAC_DENOM = 187           ; and denominator
-TICK_SCALED     = TICK_INT_PART * TICK_FRAC_DENOM + TICK_FRAC_NUMER
-                                ; The tick, in 1/TICK_FRAC_DENOM ms
+; MS_PER_TICK_NUMER / MS_PER_TICK_DENOM = 721/187 ms. Each tick, a2_tick adds
+; the whole milliseconds to t_ms and the rest, in 1/MS_PER_TICK_DENOM ms, to
+; t_err, carrying a millisecond whenever t_err reaches a whole one.
+MS_PER_TICK_NUMER = 721         ; Milliseconds per tick: this over
+MS_PER_TICK_DENOM = 187         ; this
+MS_PER_TICK_WHOLE = MS_PER_TICK_NUMER / MS_PER_TICK_DENOM ; Whole ms (3)
+MS_PER_TICK_MOD   = MS_PER_TICK_NUMER .mod MS_PER_TICK_DENOM ; The rest (160)
+        .assert MS_PER_TICK_DENOM < $100, error ; t_err is a byte
 
 ; Ticks for a given number of milliseconds, rounded (for constants)
-.define MS_TICKS(ms) ((ms) * TICK_FRAC_DENOM + TICK_SCALED / 2) / TICK_SCALED
+.define MS_TICKS(ms) ((ms) * MS_PER_TICK_DENOM + MS_PER_TICK_NUMER / 2) / MS_PER_TICK_NUMER
 
 NSLOT           = 4             ; Timer slots
 TIMER_NONE      = $FF           ; No slot (C: A2_TIMER_NONE)

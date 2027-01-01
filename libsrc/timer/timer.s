@@ -140,7 +140,7 @@ timerdone:
 ; timers' callbacks unless a callback is already running. Called through
 ; a2_tickhook from the wait loops, with LC bank 2 enabled for reading.
 ;
-; Input:        t_err         byte      the Bresenham error term
+; Input:        t_err         byte      milliseconds not yet in t_ms
 ;               s_flag        byte[4]   each slot's TF_* flags
 ; Output:       t_ms          long      milliseconds since startup
 ;               t_rem         word      milliseconds into the current second
@@ -152,17 +152,17 @@ timerdone:
 ;               (dispatch).
 
 a2_tick:
-        ; Milliseconds this tick: TICK_INT_PART, plus 1 when the error term
-        ; reaches TICK_FRAC_DENOM (Bresenham)
-        ldx     #TICK_INT_PART
+        ; Milliseconds this tick: MS_PER_TICK_WHOLE, plus 1 when t_err +
+        ; MS_PER_TICK_MOD reaches a whole millisecond (Bresenham)
+        ldx     #MS_PER_TICK_WHOLE
         lda     t_err
-        cmp     #TICK_FRAC_DENOM - TICK_FRAC_NUMER
+        cmp     #MS_PER_TICK_DENOM - MS_PER_TICK_MOD
         bcc     @nocarry
-        sbc     #TICK_FRAC_DENOM - TICK_FRAC_NUMER ; C set
+        sbc     #MS_PER_TICK_DENOM - MS_PER_TICK_MOD ; C set
         inx
         bne     @err                    ; Branch always
 @nocarry:
-        adc     #TICK_FRAC_NUMER ; C clear
+        adc     #MS_PER_TICK_MOD ; C clear
 @err:   sta     t_err
 
         ; t_ms += X
@@ -384,24 +384,25 @@ _a2_timer_start:
         stx     tmr_fn+1
         jsr     popax           ; ms
 
-        ; ticks = (ms * TICK_FRAC_DENOM + TICK_SCALED / 2) / TICK_SCALED
-        ldy     #TICK_FRAC_DENOM
+        ; ticks = ms / (ms per tick), rounded:
+        ; (ms * MS_PER_TICK_DENOM + MS_PER_TICK_NUMER / 2) / MS_PER_TICK_NUMER
+        ldy     #MS_PER_TICK_DENOM
         sty     ptr1
         jsr     umul8x16r24     ; 24-bit product in ptr1:sreg
         clc
         lda     ptr1
-        adc     #<(TICK_SCALED / 2)
+        adc     #<(MS_PER_TICK_NUMER / 2)
         sta     ptr1
         lda     ptr1+1
-        adc     #>(TICK_SCALED / 2)
+        adc     #>(MS_PER_TICK_NUMER / 2)
         sta     ptr1+1
         lda     sreg
         adc     #0
         sta     ptr2
         lda     #0
         sta     ptr2+1
-        lda     #<TICK_SCALED
-        ldx     #>TICK_SCALED
+        lda     #<MS_PER_TICK_NUMER
+        ldx     #>MS_PER_TICK_NUMER
         jsr     udiv32by16r16   ; Quotient in X:A
 
         ; At least one tick
@@ -556,7 +557,8 @@ kswtick:
         .data
 
 t_ms:           .dword  0       ; Milliseconds since startup
-t_err:          .byte   0       ; Bresenham error term, 0 .. TICK_FRAC_DENOM-1
+t_err:          .byte   0       ; Milliseconds not yet in t_ms, in
+                                ; 1/MS_PER_TICK_DENOM ms (less than one ms)
 t_rem:          .word   0       ; Milliseconds into the current second
 t_sec:          .dword  0       ; Seconds since startup
 t_sec60:        .byte   0       ; t_sec modulo 60
