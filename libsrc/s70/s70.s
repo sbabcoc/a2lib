@@ -70,6 +70,8 @@ GLYPHS          = 96
 GLYPH_LEN       = 8
 GLYPH_PAGE      = 256 / GLYPH_LEN
 FONT_LEN        = GLYPHS * GLYPH_LEN
+CELL_DOTS       = 4             ; A cell's width in dots
+CELL_MASK       = (1 << CELL_DOTS) - 1 ; Its dots, a nibble of a font byte
 
         .segment        "ONCE"
 
@@ -132,7 +134,7 @@ disp_cell:
         lda     #$00
         cpy     #HI_BIT         ; Below: inverse or flashing
         bcs     :+
-        lda     #$0F            ; Inverse: complement the cell
+        lda     #CELL_MASK      ; Inverse: complement the cell
 :       sta     inv1+1
         sta     inv2+1
 
@@ -627,11 +629,12 @@ _s70_font:
 @byte:  lda     (source),y
         ldx     nibble
         beq     @low
+        .assert CELL_DOTS = 4, error
+        lsr                     ; High nibble: shift right CELL_DOTS (4)
         lsr
         lsr
         lsr
-        lsr
-@low:   and     #$0F
+@low:   and     #CELL_MASK
         sta     (dest),y
         iny
         bne     @byte

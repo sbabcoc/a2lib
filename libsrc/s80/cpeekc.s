@@ -58,8 +58,9 @@ vt:     ldy     VT_CHORZ
         lda     #$00
         adc     VT_BASEH
         pha
-        asl
-        and     #$0C
+        .assert VT_WINDOW_LEN = $200 && VT_PAGE_STRIDE = 4, error
+        asl                     ; The page, bits 1-2, times VT_PAGE_STRIDE
+        and     #(VT_PAGES - 1) * VT_PAGE_STRIDE
         tax
         lda     VT_CRTCREG,x    ; Select the page
         pla
@@ -69,7 +70,7 @@ vt:     ldy     VT_CHORZ
         bcs     :+
         lda     VT_WINDOW,x
         bcc     got             ; Branch always
-:       lda     VT_WINDOW+$100,x
+:       lda     VT_WINDOW + VT_WINDOW_LEN / 2,x
 got:    and     #<~HI_BIT
         ldx     #>$0000
         rts

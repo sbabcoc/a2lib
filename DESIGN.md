@@ -3822,6 +3822,19 @@ link them DIFFERENT, as expected. Verified: `make simtest` passes (43
 checks), including timersim's tick conversions and its `clock_gettime`
 check. `make emutest` passes all 18 runs, timertest's 19 checks included.
 
+### 10.77 The last display literals
+
+| File | Change |
+|---|---|
+| `libsrc/s70/s70.s` | `CELL_DOTS` (4) and `CELL_MASK` ($0F) for the inverse mask and `s70_font`'s nibble; the nibble's four-place shift is stated and asserted |
+| `libsrc/vt/vt.inc` | `VT_WINDOW_LEN` ($200), `VT_PAGES` (4) and `VT_PAGE_STRIDE` (4, the step between the page-select addresses) |
+| `libsrc/vt/cpeekc.s`, `libsrc/s80/cpeekc.s` | The page index is `and #(VT_PAGES - 1) * VT_PAGE_STRIDE` after one shift, which an assertion ties to the window's size and the stride; the window's second half is `VT_WINDOW + VT_WINDOW_LEN / 2` |
+| `libsrc/s80/s80.s` | `s70_active` and `s80_active` return through cc65's `return1` and `return0` in place of literal 1 and 0: 1 byte smaller, plus `return1`'s 5 if nothing else links it |
+
+`tools/samebytes.sh` reports only `s80.o` and the programs that link it
+DIFFERENT: `s70.o` and both `cpeekc.o` are byte-identical. Verified:
+`make simtest` passes.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

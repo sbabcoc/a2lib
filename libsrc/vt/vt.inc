@@ -37,10 +37,14 @@ VT_GOTOXY       = $1E           ; Move the cursor: then column and row, each
 VT_XY_BIAS      = 32            ; ... plus VT_XY_BIAS
 
 ; The card's device-select addresses
-VT_CRTCREG      := VT_IO + 0    ; CRTC register index; read VT_CRTCREG + 4 * n
-                                ; selects VRAM page n into $CC00-$CDFF
+VT_CRTCREG      := VT_IO + 0    ; CRTC register index; a read of VT_CRTCREG +
+                                ; VT_PAGE_STRIDE * n selects VRAM page n into
+                                ; the window
 VT_CRTCDATA     := VT_IO + 1    ; CRTC register data
-VT_WINDOW       := $CC00        ; 512-byte VRAM window
+VT_WINDOW       := $CC00        ; The VRAM window, $CC00-$CDFF
+VT_WINDOW_LEN   = $200
+VT_PAGES        = 4             ; VRAM pages, each VT_WINDOW_LEN bytes
+VT_PAGE_STRIDE  = 4
 VT_AN0OFF       := $C058        ; Annunciator 0: 40-column display
 CLRROM          := $CFFF        ; Turns off all cards' $C800 ROMs
 

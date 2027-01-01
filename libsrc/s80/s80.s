@@ -34,6 +34,7 @@
         .export         .ident(.concat(S80_API, "follow"))
         .export         .ident(.concat(S80_API, "left"))
         .export         .ident(.concat(S80_API, "active"))
+        .import         return0, return1
 
 GAUGE_TICKS     = MS_TICKS(1000)
 
@@ -597,12 +598,10 @@ gauge_hide:
 ; Changes:      Flags. Y is unchanged.
 
 .ident(.concat(S80_API, "active")):
-        lda     #$00
         bit     vt_active
         bmi     :+
-        lda     #$01
-:       ldx     #$00
-        rts
+        jmp     return1
+:       jmp     return0
 
         .rodata
 
