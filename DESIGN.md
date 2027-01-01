@@ -3833,7 +3833,7 @@ check. `make emutest` passes all 18 runs, timertest's 19 checks included.
 
 `tools/samebytes.sh` reports only `s80.o` and the programs that link it
 DIFFERENT: `s70.o` and both `cpeekc.o` are byte-identical. Verified:
-`make simtest` passes.
+`make simtest` passes. `make emutest` passes all 18 runs.
 
 ## 11. Sources
 
