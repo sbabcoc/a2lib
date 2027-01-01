@@ -8,17 +8,19 @@
         .include        "machine.inc"
 
 ; Tick length. A tick is one increment of RNDH by a 15-cycle wait loop:
-; 3,844 cycles, plus the time spent in the tick routine itself (TICK_CYC,
-; counted for its common path). At the II+'s average CPU clock of
-; 1,020,484 Hz (NTSC), a tick is TICK_MS + TICK_NUM / TICK_DEN ms. The
-; Bresenham-style error term in a2_tick distributes the fraction.
-TICK_MS         = 3
-TICK_NUM        = 160           ; 3,934.6 cycles = 3.855602 ms
-TICK_DEN        = 187
-TICK_MSDEN      = TICK_MS * TICK_DEN + TICK_NUM ; ms per tick * TICK_DEN
+; 3,844 cycles, plus the time spent in the tick routine itself (counted for
+; its common path), 3,934.6 cycles in all. At the II+'s average CPU clock of
+; 1,020,484 Hz (NTSC), that is 3.855620 ms, which the timer takes as
+; TICK_INT_PART + TICK_FRAC_NUMER / TICK_FRAC_DENOM ms. The Bresenham-style
+; error term in a2_tick distributes the fraction.
+TICK_INT_PART   = 3             ; Whole milliseconds per tick
+TICK_FRAC_NUMER = 160           ; The fraction of a millisecond: numerator
+TICK_FRAC_DENOM = 187           ; and denominator
+TICK_SCALED     = TICK_INT_PART * TICK_FRAC_DENOM + TICK_FRAC_NUMER
+                                ; The tick, in 1/TICK_FRAC_DENOM ms
 
 ; Ticks for a given number of milliseconds, rounded (for constants)
-.define MS_TICKS(ms) ((ms) * TICK_DEN + TICK_MSDEN / 2) / TICK_MSDEN
+.define MS_TICKS(ms) ((ms) * TICK_FRAC_DENOM + TICK_SCALED / 2) / TICK_SCALED
 
 NSLOT           = 4             ; Timer slots
 TIMER_NONE      = $FF           ; No slot (C: A2_TIMER_NONE)

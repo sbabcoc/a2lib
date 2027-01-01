@@ -2082,9 +2082,10 @@ wait loop is suspended while `a2_tick` runs, so a tick is 3,844 cycles
 active, no second boundary) was counted by hand at 90.6 cycles averaged
 over its branches, and **measured in sim65 at 90.5** (87.5 for
 `JSR a2_tick` and `RTS`, plus the 3-cycle `JMP` through the hook vector).
-So a tick is **3,934.6 cycles = 3.855602 ms**, and the timer uses
-**3 + 160/187 ms** per tick (`TICK_NUM`/`TICK_DEN` in `timer.inc`); the
-fraction matches that tick length within 3.5 ppm. 1,000 ticks are 3,855
+So a tick is **3,934.6 cycles = 3.855620 ms**, and the timer uses
+**3 + 160/187 ms** per tick (`TICK_INT_PART`, and `TICK_FRAC_NUMER` over
+`TICK_FRAC_DENOM`, in `timer.inc`); the fraction matches that tick length
+within 1.4 ppm. 1,000 ticks are 3,855
 or 3,856 ms.
 
 **Layout dependence.** On the 6502, a taken branch that crosses a page

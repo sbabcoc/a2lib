@@ -152,17 +152,17 @@ timerdone:
 ;               (dispatch).
 
 a2_tick:
-        ; Milliseconds this tick: TICK_MS, plus 1 when the error term
-        ; reaches TICK_DEN (Bresenham)
-        ldx     #TICK_MS
+        ; Milliseconds this tick: TICK_INT_PART, plus 1 when the error term
+        ; reaches TICK_FRAC_DENOM (Bresenham)
+        ldx     #TICK_INT_PART
         lda     t_err
-        cmp     #TICK_DEN - TICK_NUM
+        cmp     #TICK_FRAC_DENOM - TICK_FRAC_NUMER
         bcc     @nocarry
-        sbc     #TICK_DEN - TICK_NUM    ; C set
+        sbc     #TICK_FRAC_DENOM - TICK_FRAC_NUMER ; C set
         inx
         bne     @err                    ; Branch always
 @nocarry:
-        adc     #TICK_NUM               ; C clear
+        adc     #TICK_FRAC_NUMER ; C clear
 @err:   sta     t_err
 
         ; t_ms += X
@@ -384,24 +384,24 @@ _a2_timer_start:
         stx     tmr_fn+1
         jsr     popax           ; ms
 
-        ; ticks = (ms * TICK_DEN + TICK_MSDEN / 2) / TICK_MSDEN
-        ldy     #TICK_DEN
+        ; ticks = (ms * TICK_FRAC_DENOM + TICK_SCALED / 2) / TICK_SCALED
+        ldy     #TICK_FRAC_DENOM
         sty     ptr1
         jsr     umul8x16r24     ; 24-bit product in ptr1:sreg
         clc
         lda     ptr1
-        adc     #<(TICK_MSDEN / 2)
+        adc     #<(TICK_SCALED / 2)
         sta     ptr1
         lda     ptr1+1
-        adc     #>(TICK_MSDEN / 2)
+        adc     #>(TICK_SCALED / 2)
         sta     ptr1+1
         lda     sreg
         adc     #0
         sta     ptr2
         lda     #0
         sta     ptr2+1
-        lda     #<TICK_MSDEN
-        ldx     #>TICK_MSDEN
+        lda     #<TICK_SCALED
+        ldx     #>TICK_SCALED
         jsr     udiv32by16r16   ; Quotient in X:A
 
         ; At least one tick
@@ -556,7 +556,7 @@ kswtick:
         .data
 
 t_ms:           .dword  0       ; Milliseconds since startup
-t_err:          .byte   0       ; Bresenham error term, 0 .. TICK_DEN-1
+t_err:          .byte   0       ; Bresenham error term, 0 .. TICK_FRAC_DENOM-1
 t_rem:          .word   0       ; Milliseconds into the current second
 t_sec:          .dword  0       ; Seconds since startup
 t_sec60:        .byte   0       ; t_sec modulo 60
