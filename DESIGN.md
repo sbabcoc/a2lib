@@ -3820,7 +3820,7 @@ and sreg, which a C call may change.
 `tools/samebytes.sh` reports `gettime.o`, `timer.o` and the programs that
 link them DIFFERENT, as expected. Verified: `make simtest` passes (43
 checks), including timersim's tick conversions and its `clock_gettime`
-check.
+check. `make emutest` passes all 18 runs, timertest's 19 checks included.
 
 ## 11. Sources
 
