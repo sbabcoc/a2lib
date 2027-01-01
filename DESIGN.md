@@ -3885,8 +3885,11 @@ zero page cc65's own zeropage.inc says to save, less `c_sp`, which a C
 callback leaves balanced. `sreg` and `tmp4` are fixed only at link time,
 too late for `.res`, but zpsavespace is an assembly-time constant. It is
 a `.define`, since zeropage.inc has no include guard and five modules that
-include `timer.inc` don't include it. The link-time assertion still checks
-that the range runs from `sreg` to `tmp4`. Still IDENTICAL.
+include `timer.inc` don't include it. Two link-time assertions check the
+derivation's assumptions, each without assuming a variable's size: `c_sp`
+is the 2 bytes before `sreg`, and the range ends where `regbank` begins.
+The code and every program are still byte-identical; `timer.o` now imports
+`c_sp` and `regbank` for the assertions in place of `tmp4`.
 
 ## 11. Sources
 

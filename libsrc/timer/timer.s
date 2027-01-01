@@ -31,7 +31,8 @@
         .include        "timer.inc"
         .include        "machine.inc"
 
-        .assert tmp4 = sreg + CALLBACK_ZP_LEN - 1, lderror, "C zero page not contiguous"
+        .assert c_sp + 2 = sreg, lderror, "c_sp isn't the 2 bytes before sreg"
+        .assert sreg + CALLBACK_ZP_LEN = regbank, lderror, "C zero page not contiguous"
 
         .segment        "ONCE"
 
