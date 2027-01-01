@@ -3857,7 +3857,7 @@ check labels changed. `make emutest` passes all 18 runs.
 
 `tools/samebytes.sh` reports `timer.o` and the programs that link it
 DIFFERENT, from the flag change. Verified: `make simtest` passes, and
-timersim measures `a2_tick` at 88.5 cycles, as before.
+timersim measures `a2_tick` at 88.5 cycles, as before. `make emutest` passes all 18 runs.
 
 ## 11. Sources
 
