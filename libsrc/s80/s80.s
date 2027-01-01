@@ -561,13 +561,13 @@ gauge_hide:
 ; Does nothing while the VideoTerm is in use.
 ;
 ; Signature:    void s70_follow ()
-; Output:       s80_follow    byte      $80
+; Output:       s80_follow    byte      FLAG_ON
 ; Changes:      As s80_show.
 
 .ident(.concat(S80_API, "follow")):
         bit     vt_active
         bmi     :+
-        lda     #$80
+        lda     #FLAG_ON
         sta     s80_follow
         jmp     s80_show
 :       rts
@@ -614,7 +614,7 @@ bufrow: .repeat S80_ROWS+1, i   ; One extra for rowptrs on row 22
 s80_x:          .byte   $00     ; The cursor's column; 80: wrap pending
 s80_y:          .byte   $00     ; The cursor's row
 s80_left:       .byte   $00     ; The leftmost visible column
-s80_follow:     .byte   $80     ; Bit 7: follow the cursor
+s80_follow:     .byte   FLAG_ON ; Bit 7: follow the cursor
 gslot:          .byte   TIMER_NONE      ; Gauge's timer slot; bit 7: none
 need:           .byte   $00     ; s80_show: the column to reach
 

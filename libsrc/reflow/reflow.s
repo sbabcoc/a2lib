@@ -172,7 +172,7 @@ space:  lda     #$00
         jsr     a2_rawcout
         lda     #$00
         sta     col
-        lda     #$80
+        lda     #FLAG_ON
         sta     wrapped
         bne     done            ; Branch always
 :       lda     col

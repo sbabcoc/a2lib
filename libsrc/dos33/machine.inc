@@ -63,6 +63,9 @@ STACK_PAGE      := $0100        ; Hardware stack page: exec()'s saved cmdline
 STACK_EMPTY     = $FF           ; S for an empty stack: next push to $01FF
 BASIC_BUF       := $0200        ; GETLN's buffer: where DOS collects a command
 
+; A flag byte: on when bit 7 is set, tested with BIT
+FLAG_ON         = $80
+
 ; Line ends as C writes them: '\n' and '\r'
 LF              = $0A           ; Line feed
 CR              = $0D           ; Carriage return

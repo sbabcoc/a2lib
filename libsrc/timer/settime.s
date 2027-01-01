@@ -28,7 +28,7 @@ tp              = ptr1          ; struct timespec*: the caller's time
 ;                                       the time
 ; Output:       clk_offset    long      tv_sec - t_sec
 ;               clk_setat     long      t_sec, now
-;               clk_isset     byte      $80
+;               clk_isset     byte      FLAG_ON
 ;               X:A           int       0
 ; Changes:      Y; tp. Pops clk_id.
 
@@ -51,7 +51,7 @@ _clock_settime:
         tya
         eor     #.sizeof(timespec::tv_sec)
         bne     :-
-        lda     #$80
+        lda     #FLAG_ON
         sta     clk_isset
         jmp     return0
 

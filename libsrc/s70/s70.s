@@ -439,7 +439,7 @@ snext:  lda     sext+1,x
 ;
 ; Input:        s80_left      byte      the leftmost visible column
 ; Output:       barpat        byte[40]  the bar
-;               baron         byte      $80
+;               baron         byte      FLAG_ON
 ; Changes:      A, X, Y and flags; the bottom scanline; tstart and tend.
 
 disp_gauge_draw:
@@ -467,7 +467,7 @@ gbyte:  cpy     tstart
         dey
         bpl     gbyte
         jsr     barxor
-        lda     #$80
+        lda     #FLAG_ON
         sta     baron
         rts
 

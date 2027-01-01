@@ -37,8 +37,9 @@
 ;
 ; Input:        CSWL          word      the output hook
 ;               DOS_CSW       word      DOS's saved true output hook
-; Output:       vt_active     byte      $80 if the card is in use
-;               prior80       byte      $80 if output already went to the card
+; Output:       vt_active     byte      FLAG_ON if the card is in use
+;               prior80       byte      FLAG_ON if output already went to the
+;                                       card
 ; Changes:      A, X and Y; the card's state; VT_POFF; uppercasemask; the
 ;               output hooks (a2_hookout). Turns off the cards' $C800 ROMs.
 
@@ -67,7 +68,7 @@ vtinit:
         lda     DOS_CSW+1
         cmp     #>VT_ID0
         bne     :+
-was80:  lda     #$80
+was80:  lda     #FLAG_ON
         sta     prior80
 
         ; Keep the hooks to restore at exit
@@ -95,7 +96,7 @@ was80:  lda     #$80
         ldx     #>vt_write
         jsr     a2_hookout
 
-        lda     #$80
+        lda     #FLAG_ON
         sta     vt_active
 none:   bit     CLRROM          ; Release the card's $C800 space
         rts
@@ -133,7 +134,7 @@ a2_savehooks:
 ; Input:        X:A           void (*)()
 ;                                       the routine
 ; Output:       hooked        word      the routine
-;               viados        byte      $80 if it became DOS's true output
+;               viados        byte      FLAG_ON if it became DOS's true output
 ;                                       routine
 ; Changes:      Y and flags; CSWL or DOS_CSW. A and X are unchanged.
 
@@ -148,7 +149,7 @@ a2_hookout:
         bne     direct
         sta     DOS_CSW
         stx     DOS_CSW+1
-        lda     #$80
+        lda     #FLAG_ON
         sta     viados
         rts
 direct: sta     CSWL

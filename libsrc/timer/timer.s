@@ -41,10 +41,11 @@ ZPLEN = 18                      ; sreg, regsave, ptr1-ptr4, tmp1-tmp4
 ; Input:        KSWL          word      the input hook
 ;               DOS_KSW       word      DOS's saved true input hook
 ; Output:       a2_tickhook   JMP       to a2_tick
-;               a2_tickon     byte      $80
+;               a2_tickon     byte      FLAG_ON
 ;               savek         word      KSW, as at entry
 ;               savedos       word      DOS_KSW, as at entry
-;               viados        byte      $80 if keyin became DOS's true input
+;               viados        byte      FLAG_ON if keyin became DOS's true
+;                                       input
 ;                                       routine
 ; Changes:      A; KSWL or DOS_KSW.
 
@@ -53,7 +54,7 @@ timerinit:
         sta     a2_tickhook+1
         lda     #>a2_tick
         sta     a2_tickhook+2
-        lda     #$80
+        lda     #FLAG_ON
         sta     a2_tickon
 
         ; Input through the replacement KSW routine. Keep the hooks to
@@ -84,7 +85,7 @@ timerinit:
         sta     DOS_KSW
         lda     #>keyin
         sta     DOS_KSW+1
-        lda     #$80
+        lda     #FLAG_ON
         sta     viados
         rts
 
@@ -259,10 +260,10 @@ done:   rts
 ; Changes:      A, X and Y; s_flag, dvec and dslot; what the callbacks change.
 ;               CH, CV, BASL, BASH and INVFLG, and the C zero page from sreg
 ;               to tmp4, are saved before callbacks and restored after. busy
-;               is $80 while they run.
+;               is FLAG_ON while they run.
 
 dispatch:
-        lda     #$80
+        lda     #FLAG_ON
         sta     busy
         ldx     #ZPLEN-1
 :       lda     sreg,x
