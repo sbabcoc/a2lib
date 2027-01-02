@@ -3911,6 +3911,14 @@ The code and every program are still byte-identical; `timer.o` now imports
 `tick.o` (the new export) and `timer.o` (its import); the code and every
 program are byte-identical.
 
+### 10.84 Where the hooks went
+
+| File | Change |
+|---|---|
+| `libsrc/vt/vt.s`, `libsrc/timer/timer.s` | Each file's `viados` ("via DOS") flag says where its routine was installed: as DOS's true routine in `DOS_CSW` or `DOS_KSW`, or in CSW or KSW directly, so the shutdown code restores the hook it changed. They are `output_behind_dos` and `input_behind_dos`: set, the routine is behind DOS's intercept |
+
+`tools/samebytes.sh` reports the library and tests IDENTICAL.
+
 ## 11. Sources
 
 - cc65, commit `eebf54a`: `libsrc/apple2/` (`filedes.*`, `open.s`,

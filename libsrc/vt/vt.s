@@ -134,8 +134,9 @@ a2_savehooks:
 ; Input:        X:A           void (*)()
 ;                                       the routine
 ; Output:       hooked        word      the routine
-;               viados        byte      FLAG_ON if it became DOS's true output
-;                                       routine
+;               output_behind_dos
+;                             byte      FLAG_ON if it went behind DOS's
+;                                       output intercept
 ; Changes:      Y and flags; CSWL or DOS_CSW. A and X are unchanged.
 
 a2_hookout:
@@ -150,7 +151,7 @@ a2_hookout:
         sta     DOS_CSW
         stx     DOS_CSW+1
         lda     #FLAG_ON
-        sta     viados
+        sta     output_behind_dos
         rts
 direct: sta     CSWL
         stx     CSWL+1
@@ -164,15 +165,16 @@ direct: sta     CSWL
 ; DOS's reconnect routine ($A851) moved the routine into it.
 ;
 ; Prepare:      a2_savehooks, then a2_hookout
-; Input:        viados        byte      bit 7: installed as DOS's true output
-;                                       routine
+; Input:        output_behind_dos
+;                             byte      bit 7: installed behind DOS's output
+;                                       intercept
 ;               savecsw       word      CSW, as kept
 ;               savedos       word      DOS_CSW, as kept
 ;               hooked        word      the routine installed
 ; Changes:      A and flags; CSWL and DOS_CSW. X and Y are unchanged.
 
 a2_unhookout:
-        bit     viados
+        bit     output_behind_dos
         bpl     :+
         lda     savedos
         sta     DOS_CSW
@@ -302,7 +304,8 @@ vt_write:
 
 vt_active:      .byte   $00     ; Bit 7: the card is in use
 prior80:        .byte   $00     ; Bit 7: output went to the card before
-viados:         .byte   $00     ; Bit 7: installed as DOS's true output routine
+output_behind_dos:              ; Bit 7: the routine is behind DOS's output
+        .byte   $00             ; intercept (in DOS_CSW), not in CSW
 savecsw:        .word   $0000
 savedos:        .word   $0000
 hooked:         .word   $0000   ; The routine a2_hookout installed

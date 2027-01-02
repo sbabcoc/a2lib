@@ -48,8 +48,9 @@
 ;               a2_tickon     byte      FLAG_ON
 ;               savek         word      KSW, as at entry
 ;               savedos       word      DOS_KSW, as at entry
-;               viados        byte      FLAG_ON if keyin became DOS's true
-;                                       input routine
+;               input_behind_dos
+;                             byte      FLAG_ON if keyin went behind DOS's
+;                                       input intercept
 ; Changes:      A; KSWL or DOS_KSW.
 
 timerinit:
@@ -89,7 +90,7 @@ timerinit:
         lda     #>keyin
         sta     DOS_KSW+1
         lda     #FLAG_ON
-        sta     viados
+        sta     input_behind_dos
         rts
 
 direct: lda     #<keyin
@@ -104,14 +105,15 @@ direct: lda     #<keyin
 ; The module destructor: put back the input hooks timerinit replaced,
 ; including a DOS_KSW that DOS's reconnect routine copied keyin into.
 ;
-; Input:        viados        byte      bit 7: keyin is DOS's true input
-;                                       routine
+; Input:        input_behind_dos
+;                             byte      bit 7: keyin is behind DOS's input
+;                                       intercept
 ;               savek         word      KSW, as at entry
 ;               savedos       word      DOS_KSW, as at entry
 ; Changes:      A and flags; KSWL and DOS_KSW.
 
 timerdone:
-        bit     viados          ; Installed as DOS's true input routine?
+        bit     input_behind_dos
         bpl     :+
         lda     savedos
         sta     DOS_KSW
@@ -612,5 +614,6 @@ saveinv:        .byte   0
 
 savek:          .word   0       ; KSW and DOS's saved KSW at startup
 savedos:        .word   0
-viados:         .byte   0       ; Bit 7: installed as DOS's true input routine
+input_behind_dos:               ; Bit 7: keyin is behind DOS's input
+        .byte   0               ; intercept (in DOS_KSW), not in KSW
 
